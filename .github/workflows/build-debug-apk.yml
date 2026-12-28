@@ -3,7 +3,11 @@ name: Build SoftKey APK
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -32,6 +36,20 @@ jobs:
         with:
           name: SoftKey-release
           path: app/build/outputs/apk/release/SoftKey_*-release*.apk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APK=$(ls app/build/outputs/apk/release/SoftKey_*-release*.apk | head -n 1)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "SoftKey $TAG" --notes-file RELEASE_NOTES.md
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "SoftKey $TAG" --notes-file RELEASE_NOTES.md
+          fi
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4

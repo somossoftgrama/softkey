@@ -7,7 +7,7 @@
 
 Teclado minimalista, rápido y 100% offline para Android, diseñado por [Softgrama](https://softgrama.com). Inspirado en la limpieza visual del teclado de Google Pixel y la sencillez de iOS, sin bloatware, sin telemetría y sin menús interminables.
 
-**[Descargar último APK (Releases)](https://github.com/somossoftgrama/softkey/releases/latest)**
+**[Descargar último APK (Releases)](https://github.com/somossoftgrama/softkey/releases/latest)** | **[Ver Roadmap (v1.1)](ROADMAP.md)**
 
 ---
 

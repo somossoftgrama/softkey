@@ -18,7 +18,16 @@ Notas post-lanzamiento a partir de pruebas reales con **v1.0.4**.
 - Calibrar el umbral de confianza (`PREF_AUTO_CORRECT_CONFIDENCE`) tras varios días de uso real.
 - Revisar errores frecuentes en español latinoamericano y tildes, evaluando un diccionario `main_es.dict` mejor curado si hace falta.
 
-### 4. Optimización adicional de velocidad
+### 4. Bug de borrado continuo (mantener presionada la tecla Borrar)
+- Investigar y corregir el comportamiento donde, al mantener oprimida la tecla de borrar, se reinserta la última palabra corregida (probable interacción con la reversión de autocorrección en `InputLogic` / `backspace`).
+
+### 5. Integración bilingüe Español + Inglés
+- Activar y pulir el soporte multilingüe simultáneo (diccionario secundario ES/EN) para poder mezclar palabras en español e inglés sin cambiar de teclado.
+
+### 6. Auditoría total de iconos remanentes
+- Revisar todos los drawables, mipmaps, iconos monocromáticos e iconos internos de ajustes/servicios para garantizar que no quede ningún rastro visual de HeliBoard.
+
+### 7. Optimización adicional de velocidad
 - Evaluar desactivar `android:animateLayoutChanges="true"` en `suggestions_strip.xml` para eliminar micro-pausas al actualizar sugerencias.
 - Recortar listeners y código activo de módulos deshabilitados.
 

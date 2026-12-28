@@ -67,7 +67,7 @@ object Defaults {
     var PREF_POPUP_ON = true
     const val PREF_AUTO_CORRECTION = true
     const val PREF_MORE_AUTO_CORRECTION = false
-    const val PREF_AUTO_CORRECT_CONFIDENCE = 0.24f
+    const val PREF_AUTO_CORRECT_CONFIDENCE = 0.42f
     const val PREF_AUTOCORRECT_SHORTCUTS = true
     const val PREF_BACKSPACE_REVERTS_AUTOCORRECT = true
     const val PREF_AUTOCORRECT_CAPITALIZED_SUGGESTION = true
@@ -81,6 +81,8 @@ object Defaults {
     const val PREF_SHOW_LANGUAGE_SWITCH_KEY = false
     const val PREF_LANGUAGE_SWITCH_KEY = "internal"
     const val PREF_SHOW_EMOJI_KEY = false
+    const val PREF_SHOW_STRIP_EMOJI_BUTTON = false
+    const val PREF_BILINGUAL_ES_EN = true
     const val PREF_SHOW_COMMA_KEY = true
     const val PREF_SHOW_PERIOD_KEY = true
     const val PREF_SHOW_DPAD_KEY = false

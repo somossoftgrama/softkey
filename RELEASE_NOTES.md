@@ -1,9 +1,14 @@
-## SoftKey v1.0.4
+## SoftKey v1.1.0
 
 Teclado minimalista, rápido y 100% offline para Android.
 
-### Novedades en v1.0.4
-- **Borde superior redondeado real (`20dp`):** Corregido el recorte del contenedor padre (`main_keyboard_frame`) con `clipToOutline` para que las esquinas superiores suaves estilo *bottom sheet* Material 3 se vean limpias sobre cualquier app.
+### Novedades en v1.1.0
+- **Fix de borrado continuo:** Corregido el bug donde mantener presionada la tecla de borrar reinsertaba la última palabra corregida.
+- **Integración bilingüe Español + Inglés:** Predicción y autocorrección simultánea ES/EN sin cambiar de teclado (con interruptor en Ajustes).
+- **Menú de la coma limpio:** Eliminados el modo a una mano, el portapapeles duplicado y el modo flotante (6 puntos) al mantener presionada la coma.
+- **Botón de emojis opcional arriba a la derecha:** Interruptor en Ajustes para mostrar un icono discreto de emojis en la barra de sugerencias sin activar barras extra.
+- **Autocorrección y velocidad afinadas:** Umbral de autocorrección calibrado (`0.42`) y eliminación de animaciones de layout en la barra de sugerencias para respuesta más inmediata.
+- **Nuevo icono original de SoftKey:** Monograma geométrico minimalista de SoftKey en todos los formatos adaptativos y densidades.
 
 ### Base completa
 - **Estética Pixel Material You:** Teclas planas redondeadas sin sombra inferior, siguiendo automáticamente el modo claro/oscuro y los colores dinámicos del sistema (Android 12+).

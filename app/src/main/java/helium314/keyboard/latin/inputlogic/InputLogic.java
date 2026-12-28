@@ -1305,7 +1305,8 @@ public final class InputLogic {
             inputTransaction.setRequiresUpdateSuggestions();
             return;
         }
-        if (mLastComposedWord.canRevertCommit() && sv.mBackspaceRevertsAutocorrect) {
+        if (mLastComposedWord.canRevertCommit() && sv.mBackspaceRevertsAutocorrect
+                && !event.isKeyRepeat() && mDeleteCount <= 1) {
             String lastComposedWord = mLastComposedWord.mTypedWord;
             revertCommit(inputTransaction);
             StatsUtils.onRevertAutoCorrect();

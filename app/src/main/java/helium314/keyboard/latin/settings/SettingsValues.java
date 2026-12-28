@@ -305,7 +305,17 @@ public class SettingsValues {
             mOneHandedModeScale = 1 - (1 - baseScale) * extraScale;
         } else
             mOneHandedModeScale = 1f;
-        mSecondaryLocales = SubtypeUtilsKt.getSecondaryLocales(selectedSubtype.getExtraValue());
+        final java.util.ArrayList<Locale> secondaryLocales = new java.util.ArrayList<>(
+                SubtypeUtilsKt.getSecondaryLocales(selectedSubtype.getExtraValue()));
+        if (prefs.getBoolean(Settings.PREF_BILINGUAL_ES_EN, Defaults.PREF_BILINGUAL_ES_EN)) {
+            if ("es".equals(mLocale.getLanguage()) && !secondaryLocales.contains(Locale.US)) {
+                secondaryLocales.add(Locale.US);
+            } else if ("en".equals(mLocale.getLanguage())) {
+                final Locale esLocale = new Locale("es");
+                if (!secondaryLocales.contains(esLocale)) secondaryLocales.add(esLocale);
+            }
+        }
+        mSecondaryLocales = secondaryLocales;
         mShowMorePopupKeys = SubtypeUtilsKt.getMoreKeys(selectedSubtype, prefs,
             selectedSubtype.isAsciiCapable() ? Defaults.PREF_MORE_POPUP_KEYS : LocaleKeyboardInfos.POPUP_KEYS_NORMAL);
         mColors = KeyboardTheme.getColorsForCurrentTheme(context);

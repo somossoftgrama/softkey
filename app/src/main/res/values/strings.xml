@@ -1323,6 +1323,8 @@ New dictionary:
 
     <string name="show_comma_key">Show comma key</string>
     <string name="show_period_key">Show period key</string>
+    <string name="show_strip_emoji_button">Show emoji button in suggestion bar</string>
+    <string name="bilingual_es_en">Bilingual typing (ES / EN)</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

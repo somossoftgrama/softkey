@@ -137,6 +137,12 @@ fun createPreferencesSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_SHOW_PERIOD_KEY, R.string.show_period_key) {
         SwitchPreference(it, Defaults.PREF_SHOW_PERIOD_KEY) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
+    Setting(context, Settings.PREF_SHOW_STRIP_EMOJI_BUTTON, R.string.show_strip_emoji_button) {
+        SwitchPreference(it, Defaults.PREF_SHOW_STRIP_EMOJI_BUTTON) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_BILINGUAL_ES_EN, R.string.bilingual_es_en) {
+        SwitchPreference(it, Defaults.PREF_BILINGUAL_ES_EN) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
     Setting(context, Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS, R.string.number_row_in_symbols) {
         SwitchPreference(it, Defaults.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },

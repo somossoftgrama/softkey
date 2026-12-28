@@ -160,7 +160,12 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             setupKey(button, colors)
             toolbar.addView(button)
         }
-        for (pinnedKey in getPinnedToolbarKeys(context.prefs())) {
+        val pinnedList = getPinnedToolbarKeys(context.prefs()).toMutableList()
+        if (context.prefs().getBoolean(Settings.PREF_SHOW_STRIP_EMOJI_BUTTON, Defaults.PREF_SHOW_STRIP_EMOJI_BUTTON)
+            && ToolbarKey.EMOJI !in pinnedList) {
+            pinnedList.add(ToolbarKey.EMOJI)
+        }
+        for (pinnedKey in pinnedList) {
             val button = createToolbarKey(context, pinnedKey)
             button.layoutParams = toolbarKeyLayoutParams
             setupKey(button, colors)

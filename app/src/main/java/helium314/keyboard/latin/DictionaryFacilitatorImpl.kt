@@ -27,6 +27,7 @@ import helium314.keyboard.latin.dictionary.ExpandableBinaryDictionary
 import helium314.keyboard.latin.dictionary.UserBinaryDictionary
 import helium314.keyboard.latin.permissions.PermissionsUtil
 import helium314.keyboard.latin.dictionary.history.UserHistoryDictionary
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.suggestions.SuggestedWords
@@ -659,6 +660,10 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                     if (it.locale() == mainLocale)
                         locales.addAll(getSecondaryLocales(it.extraValue))
                 }
+            }
+            if (context.prefs().getBoolean(Settings.PREF_BILINGUAL_ES_EN, Defaults.PREF_BILINGUAL_ES_EN)) {
+                if (mainLocale.language == "es") locales.add(Locale.US)
+                else if (mainLocale.language == "en") locales.add(Locale("es"))
             }
             return locales
         }

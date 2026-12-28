@@ -79,6 +79,8 @@ fun MainSettingsScreen(
                 SettingsActivity.settingsContainer[Settings.PREF_SHOW_COMMA_KEY]?.Preference()
                 SettingsActivity.settingsContainer[Settings.PREF_SHOW_PERIOD_KEY]?.Preference()
                 SettingsActivity.settingsContainer[Settings.PREF_SHOW_NUMBER_ROW]?.Preference()
+                SettingsActivity.settingsContainer[Settings.PREF_SHOW_STRIP_EMOJI_BUTTON]?.Preference()
+                SettingsActivity.settingsContainer[Settings.PREF_BILINGUAL_ES_EN]?.Preference()
                 SettingsActivity.settingsContainer[Settings.PREF_AUTO_CORRECTION]?.Preference()
                 SettingsActivity.settingsContainer[Settings.PREF_SHOW_SUGGESTIONS]?.Preference()
                 SettingsActivity.settingsContainer[Settings.PREF_SUGGEST_CLIPBOARD_CONTENT]?.Preference()

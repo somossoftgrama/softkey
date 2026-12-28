@@ -1,15 +1,66 @@
 # SoftKey
 
-Teclado minimalista, rápido y 100% offline para Android, desarrollado por [Softgrama](https://softgrama.com).
+[![Latest Release](https://img.shields.io/github/v/release/somossoftgrama/softkey?style=flat-square&color=2563EB)](https://github.com/somossoftgrama/softkey/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSE)
+[![Offline](https://img.shields.io/badge/Network-100%25%20Offline-10B981?style=flat-square)](#privacidad)
+[![Android](https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=flat-square)](#instalacion)
 
-## Filosofía
-- **Velocidad pura y cero bloat:** Sin telemetría, sin permisos de internet, sin historial de portapapeles innecesario ni barras de herramientas recargadas.
-- **Estética Pixel Material You:** Teclas planas redondeadas que siguen automáticamente el modo claro/oscuro y los colores dinámicos del sistema (Android 12+).
-- **Ajustes en una sola pantalla:** Idiomas, tecla de coma, tecla de punto, fila de números, autocorrección, barra de 3 sugerencias, vibración y sonido.
-- **Ligero:** Incluye únicamente diccionarios de español (`main_es.dict`) e inglés (`main_en-US.dict`).
+Teclado minimalista, rápido y 100% offline para Android, diseñado por [Softgrama](https://softgrama.com). Inspirado en la limpieza visual del teclado de Google Pixel y la sencillez de iOS, sin bloatware, sin telemetría y sin menús interminables.
+
+**[Descargar último APK (Releases)](https://github.com/somossoftgrama/softkey/releases/latest)**
+
+---
+
+## Capturas
+
+| Modo Claro (Material You) | Modo Oscuro (Material You) |
+| :---: | :---: |
+| <img src="docs/screenshots/softkey-light.jpg" alt="SoftKey en modo claro" width="320" /> | <img src="docs/screenshots/softkey-dark.jpg" alt="SoftKey en modo oscuro" width="320" /> |
+
+---
+
+## Características principales
+
+- **Estética Pixel Material You automática:** Teclas planas redondeadas sin sombras artificiales y borde superior curvo suave (`18dp`). Sigue automáticamente el modo claro/oscuro y los colores dinámicos del sistema en Android 12+.
+- **Tipografía Google Sans oficial:** Empaquetada bajo licencia **SIL Open Font License 1.1** para una lectura limpia y nítida en cada tecla y sugerencia.
+- **Velocidad pura y cero bloat (~9.7 MB):** Sin stickers, sin GIFs, sin barras de herramientas recargadas ni historial de portapapeles en base de datos.
+- **Barra de 3 sugerencias + pegado rápido:** Corrección ortográfica local con diccionarios integrados de **Español** e **Inglés**. Al copiar cualquier texto, aparece una pastilla limpia en la barra superior para pegar con un toque.
+- **Ajustes en una sola pantalla:**
+  - Idiomas
+  - Mostrar tecla de coma y tecla de punto (siempre visibles en la vista de símbolos aunque las ocultes en letras)
+  - Fila de números opcional
+  - Autocorrección, barra de sugerencias y sugerencia de portapapeles
+  - Vibración (con intensidad) y sonido (con volumen)
+
+---
+
+## Privacidad
+
+SoftKey **no declara permiso de internet** (`android.permission.INTERNET` no existe en el manifiesto). Todo el diccionario, la corrección ortográfica y el portapapeles corren 100% en tu dispositivo.
+
+---
+
+## Instalación
+
+1. Descarga el archivo `SoftKey_*-release.apk` desde la sección [Releases](https://github.com/somossoftgrama/softkey/releases/latest).
+2. Instálalo en tu teléfono Android (habilita la instalación desde fuentes desconocidas si el sistema lo solicita).
+3. Abre **SoftKey**, actívalo en *Ajustes del sistema > Idioma y entrada* y selecciónalo como teclado predeterminado.
+
+---
 
 ## Compilación
-El APK se compila automáticamente mediante GitHub Actions (`Build SoftKey APK`) en `ubuntu-latest` con JDK 17 y `./gradlew assembleDebug`.
+
+El proyecto compila automáticamente el APK Release optimizado con R8 mediante GitHub Actions (`ubuntu-latest`, JDK 17, Android NDK 28):
+
+```bash
+./gradlew assembleRelease
+```
+
+Los tags con formato `v*` publican automáticamente el APK compilado en **GitHub Releases**.
+
+---
 
 ## Licencia y créditos
-SoftKey se distribuye bajo la licencia **GNU General Public License v3.0** (ver `LICENSE`), como obra derivada de [HeliBoard](https://github.com/Helium314/HeliBoard), [OpenBoard](https://github.com/openboard-team/openboard) y [AOSP Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/) (Apache 2.0, ver `LICENSE-Apache-2.0`).
+
+- **Código fuente:** Distribuido bajo **GNU General Public License v3.0** (ver [LICENSE](LICENSE)), como obra derivada de [HeliBoard](https://github.com/Helium314/HeliBoard), [OpenBoard](https://github.com/openboard-team/openboard) y [AOSP Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/) (Apache 2.0, ver [LICENSE-Apache-2.0](LICENSE-Apache-2.0)).
+- **Tipografía:** Google Sans distribuida bajo **SIL Open Font License 1.1** (ver [LICENSE-OFL-GoogleSans.txt](LICENSE-OFL-GoogleSans.txt)).

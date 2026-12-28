@@ -107,7 +107,9 @@ public final class InputView extends FrameLayout {
     }
 
     private Unit onNextLayout(View v) {
-        Settings.getValues().mColors.setBackground(findViewById(R.id.main_keyboard_frame), ColorType.MAIN_BACKGROUND);
+        final View mainFrame = findViewById(R.id.main_keyboard_frame);
+        Settings.getValues().mColors.setBackground(mainFrame, ColorType.MAIN_BACKGROUND);
+        mainFrame.setClipToOutline(true);
 
         // Work around inset application being unreliable
         requestApplyInsets();

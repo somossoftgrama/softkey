@@ -10,6 +10,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="bottom"
+    android:background="@drawable/keyboard_suggest_strip_lxx_base_border"
     android:orientation="vertical" >
 
     <include

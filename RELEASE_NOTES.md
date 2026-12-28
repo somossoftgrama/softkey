@@ -1,9 +1,9 @@
-## SoftKey v1.0.3
+## SoftKey v1.0.4
 
 Teclado minimalista, rápido y 100% offline para Android.
 
-### Novedades en v1.0.3
-- **Borde superior redondeado suave:** Curvas de `18dp` en las esquinas superiores de la barra de sugerencias (estilo *bottom sheet* Material 3), sin línea divisoria dura.
+### Novedades en v1.0.4
+- **Borde superior redondeado real (`20dp`):** Corregido el recorte del contenedor padre (`main_keyboard_frame`) con `clipToOutline` para que las esquinas superiores suaves estilo *bottom sheet* Material 3 se vean limpias sobre cualquier app.
 
 ### Base completa
 - **Estética Pixel Material You:** Teclas planas redondeadas sin sombra inferior, siguiendo automáticamente el modo claro/oscuro y los colores dinámicos del sistema (Android 12+).

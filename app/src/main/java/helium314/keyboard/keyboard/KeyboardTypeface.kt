@@ -22,8 +22,12 @@ object KeyboardTypeface {
     private var emojiTypefaceLoaded = false
 
     private fun loadCustomTypeface(context: Context): Typeface? {
-        return runCatching {
+        val userFont = runCatching {
             Typeface.createFromFile(Settings.getCustomFontFile(context))
+        }.getOrNull()
+        if (userFont != null) return userFont
+        return runCatching {
+            Typeface.createFromAsset(context.assets, "fonts/GoogleSans.ttf")
         }.getOrNull()
     }
 

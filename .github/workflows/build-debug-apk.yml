@@ -25,13 +25,13 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SoftKey-debug
-          path: app/build/outputs/apk/debug/SoftKey_*-debug*.apk
+          name: SoftKey-release
+          path: app/build/outputs/apk/release/SoftKey_*-release*.apk
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4

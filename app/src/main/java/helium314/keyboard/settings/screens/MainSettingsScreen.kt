@@ -81,6 +81,7 @@ fun MainSettingsScreen(
                 SettingsActivity.settingsContainer[Settings.PREF_SHOW_NUMBER_ROW]?.Preference()
                 SettingsActivity.settingsContainer[Settings.PREF_AUTO_CORRECTION]?.Preference()
                 SettingsActivity.settingsContainer[Settings.PREF_SHOW_SUGGESTIONS]?.Preference()
+                SettingsActivity.settingsContainer[Settings.PREF_SUGGEST_CLIPBOARD_CONTENT]?.Preference()
 
                 if (AudioAndHapticFeedbackManager.getInstance().hasVibrator()) {
                     SettingsActivity.settingsContainer[Settings.PREF_VIBRATE_ON]?.Preference()

@@ -28,7 +28,19 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Decode release keystore
+        if: ${{ secrets.SOFTKEY_KEYSTORE_B64 != '' }}
+        env:
+          SOFTKEY_KEYSTORE_B64: ${{ secrets.SOFTKEY_KEYSTORE_B64 }}
+        run: |
+          printf '%s' "$SOFTKEY_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/softkey-release.p12"
+
       - name: Build with Gradle
+        env:
+          SOFTKEY_KEYSTORE_PATH: ${{ runner.temp }}/softkey-release.p12
+          SOFTKEY_STORE_PASSWORD: ${{ secrets.SOFTKEY_STORE_PASSWORD }}
+          SOFTKEY_KEY_ALIAS: ${{ secrets.SOFTKEY_KEY_ALIAS }}
+          SOFTKEY_KEY_PASSWORD: ${{ secrets.SOFTKEY_KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
       - name: Upload APK

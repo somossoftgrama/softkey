@@ -1,6 +1,9 @@
-## SoftKey v1.1.1
+## SoftKey v1.1.2
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.1.2
+- **Firma permanente de Release (keystore propio de SoftKey):** A partir de esta versión, todos los APKs futuros salen firmados con la misma llave criptográfica para actualizar directo encima sin desinstalar ni perder ajustes.
 
 ### Novedades en v1.1.1
 - **Fix definitivo del borrado continuo:** Desactivada la reversión automática al borrar (`PREF_BACKSPACE_REVERTS_AUTOCORRECT = false`), cierre limpio de composición al mantener oprimida la tecla Borrar y suspensión de recomposición de sugerencias durante `isKeyRepeat()`, eliminando por completo la reinserción de palabras y haciendo el borrado continuo más fluido.

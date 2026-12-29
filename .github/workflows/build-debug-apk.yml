@@ -29,11 +29,12 @@ jobs:
         run: chmod +x gradlew
 
       - name: Decode release keystore
-        if: ${{ secrets.SOFTKEY_KEYSTORE_B64 != '' }}
         env:
           SOFTKEY_KEYSTORE_B64: ${{ secrets.SOFTKEY_KEYSTORE_B64 }}
         run: |
-          printf '%s' "$SOFTKEY_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/softkey-release.p12"
+          if [ -n "$SOFTKEY_KEYSTORE_B64" ]; then
+            printf '%s' "$SOFTKEY_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/softkey-release.p12"
+          fi
 
       - name: Build with Gradle
         env:

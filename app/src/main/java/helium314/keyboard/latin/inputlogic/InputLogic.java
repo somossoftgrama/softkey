@@ -1273,6 +1273,10 @@ public final class InputLogic {
                     mConnection.getExpectedSelectionEnd(), true /* clearSuggestionStrip */);
             // When we exit this if-clause, mWordComposer.isComposingWord() will return false.
         }
+        if (event.isKeyRepeat() && mWordComposer.isComposingWord()) {
+            mConnection.finishComposingText();
+            mWordComposer.reset();
+        }
         if (mWordComposer.isComposingWord()) {
             if (mWordComposer.isBatchMode()) {
                 final String rejectedSuggestion = mWordComposer.getTypedWord();
@@ -1419,7 +1423,12 @@ public final class InputLogic {
             // Consider unlearning the word being deleted (if we have not done so already).
             unlearnWordBeingDeleted(inputTransaction.getSettingsValues());
         }
-        restartSuggestionsAfterDelete(inputTransaction);
+        if (event.isKeyRepeat()) {
+            mLastComposedWord.deactivate();
+            mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
+        } else {
+            restartSuggestionsAfterDelete(inputTransaction);
+        }
     }
 
     private void restartSuggestionsAfterDelete(InputTransaction inputTransaction) {

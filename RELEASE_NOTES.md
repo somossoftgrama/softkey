@@ -1,6 +1,9 @@
-## SoftKey v1.2.6
+## SoftKey v1.2.7
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.2.7
+- **Calibración visual final (Opción B, consenso Opus 5.6 + GPT-6.3 Astra):** Hueco horizontal `1.35%p`, vertical `3.85%p`, tipografía `44%` y esquinas `6dp` para lograr la proporción rectangular limpia y aireada de la referencia.
 
 ### Novedades en v1.2.6
 - **Proporciones de teclas y tipografía recalibradas (consenso visual):** Espaciado horizontal `1.35%p`, vertical `3.15%p`, esquinas de `9dp` y proporción de letra bajada a `39%` para un acabado aireado, limpio y equilibrado.

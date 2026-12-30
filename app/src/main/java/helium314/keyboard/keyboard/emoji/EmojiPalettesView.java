@@ -364,6 +364,14 @@ public final class EmojiPalettesView extends LinearLayout
         initialize();
 
         setupBottomRowKeyboard(editorInfo, keyboardActionListener);
+        final androidx.core.view.WindowInsetsCompat rootInsets =
+                androidx.core.view.ViewCompat.getRootWindowInsets(this);
+        final int navBottom = rootInsets != null
+                ? rootInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom
+                : 0;
+        if (getPaddingBottom() != navBottom) {
+            setPadding(getPaddingLeft(), getPaddingTop(), getPaddingRight(), navBottom);
+        }
         final KeyDrawParams params = new KeyDrawParams();
         params.updateParams(mEmojiLayoutParams.getBottomRowKeyboardHeight(), keyVisualAttr);
         new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager); // necessary when floating

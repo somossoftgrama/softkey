@@ -28,8 +28,8 @@ object SoftKeyVoiceEngine {
     private const val SAMPLE_RATE = 16000
     private const val CHUNK_SAMPLES = 3200 // 200 ms at 16 kHz
     private const val IDLE_UNLOAD_MS = 30_000L
-    private const val ASR_ASSET = "tinyasr/en-es-it-pt.tzf.gz"
-    private const val VAD_ASSET = "tinyasr/silero_vad.onnx.gz"
+    private const val ASR_ASSET = "tinyasr/en-es-it-pt.tzf"
+    private const val VAD_ASSET = "tinyasr/silero_vad.onnx"
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val recording = AtomicBoolean(false)
@@ -88,10 +88,8 @@ object SoftKeyVoiceEngine {
         val tmp = File(destFile.parentFile, destFile.name + ".tmp")
         return runCatching {
             context.assets.open(assetPath).use { raw ->
-                GZIPInputStream(raw).use { gz ->
-                    FileOutputStream(tmp).use { out ->
-                        gz.copyTo(out, bufferSize = 64 * 1024)
-                    }
+                FileOutputStream(tmp).use { out ->
+                    raw.copyTo(out, bufferSize = 64 * 1024)
                 }
             }
             if (destFile.exists()) destFile.delete()
@@ -172,7 +170,12 @@ object SoftKeyVoiceEngine {
                 }
 
                 sessionPtr = nativeSessionNew(ptr, lang)
-                if (sessionPtr == 0L) return@Thread
+                if (sessionPtr == 0L) {
+                    mainHandler.post {
+                        Toast.makeText(latinIME, latinIME.getString(R.string.voice_error_loading), Toast.LENGTH_SHORT).show()
+                    }
+                    return@Thread
+                }
 
                 val minBuf = AudioRecord.getMinBufferSize(
                     SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT

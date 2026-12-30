@@ -1,6 +1,10 @@
-## SoftKey v1.2.8
+## SoftKey v1.2.9
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.2.9
+- **Fix definitivo de vibración en todo Android:** Uso de `VibratorManager.getDefaultVibrator()` en Android 12+ y pulso táctil real `createOneShot(18ms)` con `USAGE_HARDWARE_FEEDBACK` para responder en motores ERM y LRA (se mantiene desactivada por defecto).
+- **Pantalla de bienvenida actualizada:** Reemplazada la imagen heredada de HeliBoard por la captura real de **SoftKey**.
 
 ### Novedades en v1.2.8
 - **Vibración háptica moderna en Android 13+:** Actualizado `AudioAndHapticFeedbackManager` a `VibrationEffect` (`EFFECT_TICK` y `createOneShot`) con `VibrationAttributes.USAGE_TOUCH`. Se mantiene desactivada por defecto y responde con precisión al activarla en Ajustes.

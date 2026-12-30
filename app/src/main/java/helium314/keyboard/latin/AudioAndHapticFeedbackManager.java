@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 
@@ -51,7 +52,12 @@ public final class AudioAndHapticFeedbackManager {
 
     private void initInternal(final Context context) {
         mAudioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        mVibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            final VibratorManager vm = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+            mVibrator = vm != null ? vm.getDefaultVibrator() : null;
+        } else {
+            mVibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        }
     }
 
     public void performHapticAndAudioFeedback(
@@ -73,7 +79,7 @@ public final class AudioAndHapticFeedbackManager {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             final VibrationEffect effect = VibrationEffect.createOneShot(milliseconds, VibrationEffect.DEFAULT_AMPLITUDE);
-            mVibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH));
+            mVibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_HARDWARE_FEEDBACK));
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             mVibrator.vibrate(VibrationEffect.createOneShot(milliseconds, VibrationEffect.DEFAULT_AMPLITUDE));
         } else {
@@ -82,17 +88,7 @@ public final class AudioAndHapticFeedbackManager {
     }
 
     private void vibrateTick() {
-        if (mVibrator == null) {
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            final VibrationEffect effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK);
-            mVibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH));
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            mVibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK));
-        } else {
-            vibrate(12L);
-        }
+        vibrate(18L);
     }
 
     private boolean reevaluateIfSoundIsOn() {
@@ -134,7 +130,7 @@ public final class AudioAndHapticFeedbackManager {
             vibrate(mSettingsValues.mKeypressVibrationDuration);
             return;
         }
-        if (mVibrator != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (mVibrator != null) {
             vibrateTick();
             return;
         }

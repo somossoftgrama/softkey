@@ -40,6 +40,8 @@ object SoftKeyVoiceEngine {
     @Volatile private var workerThread: Thread? = null
     @Volatile private var stateListener: ((Boolean) -> Unit)? = null
     @Volatile private var partialListener: ((String?) -> Unit)? = null
+    @Volatile private var overrideLang: String? = null
+    @Volatile private var lastLatinIME: LatinIME? = null
 
     private val unloadRunnable = Runnable {
         if (!recording.get()) {
@@ -155,11 +157,23 @@ object SoftKeyVoiceEngine {
         }
     }
 
+    @JvmStatic
+    fun toggleLanguage() {
+        val ime = lastLatinIME ?: return
+        val current = overrideLang ?: if (Settings.getValues().mLocale.language == "en") "en" else "es"
+        overrideLang = if (current == "es") "en" else "es"
+        if (recording.get()) {
+            recording.set(false)
+            mainHandler.postDelayed({ start(ime) }, 180L)
+        }
+    }
+
     @SuppressLint("MissingPermission")
     private fun start(latinIME: LatinIME) {
+        lastLatinIME = latinIME
         mainHandler.removeCallbacks(unloadRunnable)
         val localeLang = Settings.getValues().mLocale.language
-        val lang = if (localeLang == "en") "en" else "es"
+        val lang = overrideLang ?: if (localeLang == "en") "en" else "es"
 
         if (!recording.compareAndSet(false, true)) return
         notifyState(true)

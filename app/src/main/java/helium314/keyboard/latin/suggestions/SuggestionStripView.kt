@@ -519,6 +519,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val colors = Settings.getValues().mColors
             helium314.keyboard.keyboard.KeyboardTypeface.applyToTextView(voiceStatusText)
             voiceStatusText.setTextColor(colors.get(ColorType.SUGGESTION_AUTO_CORRECT))
+            voiceStatusText.setOnClickListener {
+                helium314.keyboard.latin.voice.SoftKeyVoiceEngine.toggleLanguage()
+            }
             helium314.keyboard.latin.voice.SoftKeyVoiceEngine.setStateListener { active ->
                 voiceBtn.background = if (active) enabledToolKeyBackground else null
             }

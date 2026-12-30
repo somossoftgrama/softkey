@@ -1,6 +1,11 @@
-## SoftKey v1.2.3
+## SoftKey v1.2.4
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.2.4
+- **Teclas realmente más llenas (estilo referencia):** Ajustados directamente los huecos base en `values/config.xml` (`2.0%p` vertical y `0.72%p` horizontal) y la proporción de letra (`62%`) para llenar mejor el espacio dentro del mismo alto de teclado, con efecto inmediato al actualizar.
+- **Cambio rápido de idioma de dictado (`ES ↔ EN`):** Tocar el texto `● Escuchando (ES)` en la barra superior cambia la sesión de TinyASR en vivo entre Español e Inglés al instante.
+- **Rebrand completo en todos los locales:** Eliminado "Ajustes de HeliBoard" en `values-es-rUS` y variantes regionales de inglés para mostrar siempre **SoftKey**.
 
 ### Novedades en v1.2.3
 - **Teclas más llenas y tipografía proporcionada:** Reducido el espacio entre teclas (`PREF_KEY_GAP_SCALE = 0.72f`), tipografía subida a `0.98f` y esquinas suavizadas a `10dp` manteniendo el mismo tamaño total del teclado.

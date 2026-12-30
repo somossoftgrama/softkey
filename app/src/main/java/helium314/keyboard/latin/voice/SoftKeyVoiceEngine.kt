@@ -39,6 +39,7 @@ object SoftKeyVoiceEngine {
     @Volatile private var modelsPtr: Long = 0L
     @Volatile private var workerThread: Thread? = null
     @Volatile private var stateListener: ((Boolean) -> Unit)? = null
+    @Volatile private var partialListener: ((String?) -> Unit)? = null
 
     private val unloadRunnable = Runnable {
         if (!recording.get()) {
@@ -67,8 +68,16 @@ object SoftKeyVoiceEngine {
         stateListener = listener
     }
 
+    fun setPartialListener(listener: ((String?) -> Unit)?) {
+        partialListener = listener
+    }
+
     private fun notifyState(active: Boolean) {
         mainHandler.post { stateListener?.invoke(active) }
+    }
+
+    private fun notifyPartial(text: String?) {
+        mainHandler.post { partialListener?.invoke(text) }
     }
 
     private fun ensureNativeLib(): Boolean {
@@ -193,10 +202,8 @@ object SoftKeyVoiceEngine {
                     return@Thread
                 }
 
-                mainHandler.post {
-                    val msg = latinIME.getString(R.string.voice_listening, lang.uppercase())
-                    Toast.makeText(latinIME, msg, Toast.LENGTH_SHORT).show()
-                }
+                val listeningLabel = latinIME.getString(R.string.voice_listening, lang.uppercase())
+                notifyPartial(listeningLabel)
 
                 recorder.startRecording()
                 val shortBuf = ShortArray(CHUNK_SAMPLES)
@@ -209,18 +216,19 @@ object SoftKeyVoiceEngine {
                             floatBuf[i] = shortBuf[i] / 32768.0f
                         }
                         val eventsJson = nativeSessionPush(sessionPtr, floatBuf, read)
-                        handleEvents(latinIME, eventsJson)
+                        handleEvents(latinIME, eventsJson, listeningLabel)
                     }
                 }
 
                 runCatching { recorder.stop() }
                 val finalJson = nativeSessionFinish(sessionPtr)
-                handleEvents(latinIME, finalJson)
+                handleEvents(latinIME, finalJson, null)
             } catch (t: Throwable) {
                 Log.e(TAG, "Voice dictation error", t)
             } finally {
                 recording.set(false)
                 notifyState(false)
+                notifyPartial(null)
                 if (sessionPtr != 0L) nativeSessionFree(sessionPtr)
                 runCatching { recorder?.release() }
                 mainHandler.postDelayed(unloadRunnable, IDLE_UNLOAD_MS)
@@ -228,32 +236,56 @@ object SoftKeyVoiceEngine {
         }, "SoftKeyVoiceThread").apply { start() }
     }
 
-    private fun handleEvents(latinIME: LatinIME, eventsJson: String?) {
+    private fun joinWords(words: JSONArray?): String {
+        if (words == null) return ""
+        val sb = StringBuilder()
+        for (j in 0 until words.length()) {
+            val w = words.optJSONObject(j) ?: continue
+            val text = w.optString("text", "")
+            if (text.isNotEmpty()) {
+                if (sb.isNotEmpty() && !w.optBoolean("join", false)) {
+                    sb.append(' ')
+                }
+                sb.append(text)
+            }
+        }
+        return sb.toString().trim()
+    }
+
+    private fun handleEvents(latinIME: LatinIME, eventsJson: String?, listeningLabel: String?) {
         if (eventsJson.isNullOrBlank()) return
         runCatching {
             val arr = JSONArray(eventsJson)
-            val sb = StringBuilder()
+            val commitSb = StringBuilder()
+            var latestPartial: String? = null
             for (i in 0 until arr.length()) {
                 val ev = arr.optJSONObject(i) ?: continue
-                if (ev.optString("type") == "commit") {
-                    val words = ev.optJSONArray("words") ?: continue
-                    for (j in 0 until words.length()) {
-                        val w = words.optJSONObject(j) ?: continue
-                        val text = w.optString("text", "")
-                        if (text.isNotEmpty()) {
-                            if (sb.isNotEmpty() && !w.optBoolean("join", false)) {
-                                sb.append(' ')
-                            }
-                            sb.append(text)
+                when (ev.optString("type")) {
+                    "commit" -> {
+                        val piece = joinWords(ev.optJSONArray("words"))
+                        if (piece.isNotEmpty()) {
+                            if (commitSb.isNotEmpty()) commitSb.append(' ')
+                            commitSb.append(piece)
                         }
+                    }
+                    "partial" -> {
+                        val openStr = joinWords(ev.optJSONArray("open"))
+                        val tailStr = joinWords(ev.optJSONArray("tail"))
+                        val combined = listOf(openStr, tailStr).filter { it.isNotEmpty() }.joinToString(" ")
+                        if (combined.isNotEmpty()) latestPartial = combined
                     }
                 }
             }
-            val committed = sb.toString().trim()
+            val committed = commitSb.toString().trim()
             if (committed.isNotEmpty()) {
                 mainHandler.post {
                     latinIME.onTextInput("$committed ")
                 }
+                if (listeningLabel != null && recording.get()) {
+                    notifyPartial(listeningLabel)
+                }
+            } else if (latestPartial != null && recording.get()) {
+                notifyPartial(latestPartial)
             }
         }.onFailure {
             Log.e(TAG, "Failed to parse TinyASR events: $eventsJson", it)

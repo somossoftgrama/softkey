@@ -1,6 +1,9 @@
-## SoftKey v1.2.1
+## SoftKey v1.2.2
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.2.2
+- **Indicador y vista previa en vivo al dictar:** Al activar el micrófono, la barra superior muestra `● Escuchando (ES/EN)...` y actualiza palabra por palabra las transcripciones parciales de TinyASR en tiempo real mientras hablas.
 
 ### Novedades en v1.2.1
 - **Fix de carga del modelo TinyASR:** Corregida la ruta de assets (`en-es-it-pt.tzf` y `silero_vad.onnx`, ya descomprimidos por `aapt2` al empaquetar) para que el dictado por voz offline arranque al instante al tocar el micrófono.

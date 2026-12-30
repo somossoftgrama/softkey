@@ -117,6 +117,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val toolbarContainer: View = findViewById(R.id.toolbar_container)
     private val pinnedKeys: ViewGroup = findViewById(R.id.pinned_keys)
     private val suggestionsStrip: ViewGroup = findViewById(R.id.suggestions_strip)
+    private val voiceStatusText: TextView = findViewById(R.id.voice_status_text)
     private val toolbarExpandKey = findViewById<ImageButton>(R.id.suggestions_strip_toolbar_key)
     private val incognitoIcon = KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.INCOGNITO.name, context)
     private val toolbarArrowIcon = KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_TOOLBAR_KEY, context)
@@ -515,8 +516,21 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val voiceBtn = pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)
         voiceBtn?.isVisible = show
         if (voiceBtn != null) {
+            val colors = Settings.getValues().mColors
+            helium314.keyboard.keyboard.KeyboardTypeface.applyToTextView(voiceStatusText)
+            voiceStatusText.setTextColor(colors.get(ColorType.SUGGESTION_AUTO_CORRECT))
             helium314.keyboard.latin.voice.SoftKeyVoiceEngine.setStateListener { active ->
                 voiceBtn.background = if (active) enabledToolKeyBackground else null
+            }
+            helium314.keyboard.latin.voice.SoftKeyVoiceEngine.setPartialListener { partial ->
+                if (partial != null) {
+                    voiceStatusText.text = "● $partial"
+                    voiceStatusText.isVisible = true
+                    suggestionsStrip.isVisible = false
+                } else {
+                    voiceStatusText.isVisible = false
+                    suggestionsStrip.isVisible = true
+                }
             }
             voiceBtn.background = if (helium314.keyboard.latin.voice.SoftKeyVoiceEngine.isRecording()) enabledToolKeyBackground else null
         }

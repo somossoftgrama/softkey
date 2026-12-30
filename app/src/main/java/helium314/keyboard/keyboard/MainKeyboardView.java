@@ -679,7 +679,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         if (subtypeChanged) {
             KeyPreviewView.clearTextCache();
         }
-        mLanguageOnSpacebarFormatType = languageOnSpacebarFormatType;
+        mLanguageOnSpacebarFormatType = LanguageOnSpacebarUtils.FORMAT_TYPE_NONE;
         mHasMultipleEnabledIMEsOrSubtypes = hasMultipleEnabledIMEsOrSubtypes;
         final ObjectAnimator animator = mLanguageOnSpacebarFadeoutAnimator;
         if (animator == null) {

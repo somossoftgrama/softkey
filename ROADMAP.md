@@ -14,7 +14,7 @@ Estado del proyecto y próximas mejoras planeadas.
 - [x] Icono oficial personalizado en degradado naranja cálido 3D (adaptativo + todas las densidades).
 
 ## Próxima versión: v1.2.6 / v1.3
-- [ ] **Barra espaciadora limpia:** Quitar la etiqueta de idioma (`Español` / `Inglés`) de la barra espaciadora para un acabado minimalista total.
+- [x] **Barra espaciadora limpia:** Quitar la etiqueta de idioma (`Español` / `Inglés`) de la barra espaciadora para un acabado minimalista total.
 - [ ] **Detección automática de idioma al dictar (`tinylid`):** Evaluar integrar `tinylid` de TinyASR para detectar español o inglés automáticamente al empezar a hablar sin tocar el selector manual.
 - [ ] **Poda interna de código muerto:** Remover pantallas de ajustes viejas no usadas para aligerar aún más el núcleo y acelerar las compilaciones.
 - [ ] **Escritura por deslizamiento (swipe) opcional:** Mantenerla apagada por defecto, sin telemetría ni bloat.

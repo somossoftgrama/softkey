@@ -1,6 +1,9 @@
-## SoftKey v1.2.4
+## SoftKey v1.2.5
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.2.5
+- **Calibración fina de tipografía:** Ajustada la proporción de letra dentro de cada tecla (`62%` -> `54%`) manteniendo el llenado exacto de las teclas.
 
 ### Novedades en v1.2.4
 - **Teclas realmente más llenas (estilo referencia):** Ajustados directamente los huecos base en `values/config.xml` (`2.0%p` vertical y `0.72%p` horizontal) y la proporción de letra (`62%`) para llenar mejor el espacio dentro del mismo alto de teclado, con efecto inmediato al actualizar.

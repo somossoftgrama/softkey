@@ -94,6 +94,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_LANGUAGE_SWITCH_KEY = "language_switch_key";
     public static final String PREF_SHOW_EMOJI_KEY = "show_emoji_key";
     public static final String PREF_SHOW_STRIP_EMOJI_BUTTON = "show_strip_emoji_button";
+    public static final String PREF_SHOW_STRIP_VOICE_BUTTON = "show_strip_voice_button";
     public static final String PREF_BILINGUAL_ES_EN = "bilingual_es_en";
     public static final String PREF_SHOW_COMMA_KEY = "show_comma_key";
     public static final String PREF_SHOW_PERIOD_KEY = "show_period_key";

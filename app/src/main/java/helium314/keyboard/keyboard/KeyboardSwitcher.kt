@@ -573,6 +573,8 @@ class KeyboardSwitcher private constructor() {
                 latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
             )
             inputView.emojiPalettesView.isGone = false
+            inputView.emojiPalettesView.requestLayout()
+            inputView.keyboardFrame.requestLayout()
         }
 
         override fun setClipboardKeyboard() {

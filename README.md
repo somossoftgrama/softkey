@@ -24,7 +24,7 @@ Teclado minimalista, rápido y 100% offline para Android, diseñado por [Softgra
 - **Estética Pixel Material You automática:** Teclas planas redondeadas sin sombras artificiales y borde superior curvo suave (`18dp`). Sigue automáticamente el modo claro/oscuro y los colores dinámicos del sistema en Android 12+.
 - **Tipografía Google Sans oficial:** Empaquetada bajo licencia **SIL Open Font License 1.1** para una lectura limpia y nítida en cada tecla y sugerencia.
 - **Velocidad pura y cero bloat (~9.7 MB):** Sin stickers, sin GIFs, sin barras de herramientas recargadas ni historial de portapapeles en base de datos.
-- **Barra de 3 sugerencias + pegado rápido:** Corrección ortográfica local con diccionarios integrados de **Español** e **Inglés**. Al copiar cualquier texto, aparece una pastilla limpia en la barra superior para pegar con un toque.
+- **Barra de 3 sugerencias + pegado rápido + dictado por voz offline:** Corrección ortográfica bilingüe local (**Español + Inglés**) con pastilla de portapapeles al instante y dictado por voz 100% offline impulsado por **Telegram TinyASR** con carga perezosa (cero RAM extra cuando no dictas).
 - **Ajustes en una sola pantalla:**
   - Idiomas
   - Mostrar tecla de coma y tecla de punto (siempre visibles en la vista de símbolos aunque las ocultes en letras)
@@ -64,3 +64,4 @@ Los tags con formato `v*` publican automáticamente el APK compilado en **GitHub
 
 - **Código fuente:** Distribuido bajo **GNU General Public License v3.0** (ver [LICENSE](LICENSE)), como obra derivada de [HeliBoard](https://github.com/Helium314/HeliBoard), [OpenBoard](https://github.com/openboard-team/openboard) y [AOSP Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/) (Apache 2.0, ver [LICENSE-Apache-2.0](LICENSE-Apache-2.0)).
 - **Tipografía:** Google Sans distribuida bajo **SIL Open Font License 1.1** (ver [LICENSE-OFL-GoogleSans.txt](LICENSE-OFL-GoogleSans.txt)).
+- **Dictado por voz offline:** [Telegram TinyASR](https://github.com/dkaraush/tinyasr) (`TelegramMessenger/TinyASR`), distribuido bajo **Apache License 2.0**.

@@ -140,6 +140,9 @@ fun createPreferencesSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_SHOW_STRIP_EMOJI_BUTTON, R.string.show_strip_emoji_button) {
         SwitchPreference(it, Defaults.PREF_SHOW_STRIP_EMOJI_BUTTON) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
+    Setting(context, Settings.PREF_SHOW_STRIP_VOICE_BUTTON, R.string.show_strip_voice_button) {
+        SwitchPreference(it, Defaults.PREF_SHOW_STRIP_VOICE_BUTTON) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
     Setting(context, Settings.PREF_BILINGUAL_ES_EN, R.string.bilingual_es_en) {
         SwitchPreference(it, Defaults.PREF_BILINGUAL_ES_EN) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },

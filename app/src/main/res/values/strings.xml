@@ -1324,6 +1324,10 @@ New dictionary:
     <string name="show_comma_key">Show comma key</string>
     <string name="show_period_key">Show period key</string>
     <string name="show_strip_emoji_button">Show emoji button in suggestion bar</string>
+    <string name="show_strip_voice_button">Offline voice dictation</string>
+    <string name="voice_preparing_offline">Preparing offline voice model…</string>
+    <string name="voice_listening">Listening (%s)…</string>
+    <string name="voice_error_loading">Could not load offline voice engine</string>
     <string name="bilingual_es_en">Bilingual typing (ES / EN)</string>
 
     <!-- new strings should go above the section for gesture data gathering -->

@@ -165,6 +165,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             && ToolbarKey.EMOJI !in pinnedList) {
             pinnedList.add(ToolbarKey.EMOJI)
         }
+        if (context.prefs().getBoolean(Settings.PREF_SHOW_STRIP_VOICE_BUTTON, Defaults.PREF_SHOW_STRIP_VOICE_BUTTON)
+            && ToolbarKey.VOICE !in pinnedList) {
+            pinnedList.add(ToolbarKey.VOICE)
+        }
         for (pinnedKey in pinnedList) {
             val button = createToolbarKey(context, pinnedKey)
             button.layoutParams = toolbarKeyLayoutParams
@@ -505,9 +509,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun updateVoiceKey() {
-        val show = Settings.getValues().mShowsVoiceInputKey
+        val embeddedVoice = context.prefs().getBoolean(Settings.PREF_SHOW_STRIP_VOICE_BUTTON, Defaults.PREF_SHOW_STRIP_VOICE_BUTTON)
+        val show = embeddedVoice || Settings.getValues().mShowsVoiceInputKey
         toolbar.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
-        pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
+        val voiceBtn = pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)
+        voiceBtn?.isVisible = show
+        if (voiceBtn != null) {
+            helium314.keyboard.latin.voice.SoftKeyVoiceEngine.setStateListener { active ->
+                voiceBtn.background = if (active) enabledToolKeyBackground else null
+            }
+            voiceBtn.background = if (helium314.keyboard.latin.voice.SoftKeyVoiceEngine.isRecording()) enabledToolKeyBackground else null
+        }
     }
 
     private fun updateKeys() {

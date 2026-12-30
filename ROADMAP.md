@@ -34,3 +34,4 @@ Notas post-lanzamiento a partir de pruebas reales con **v1.0.4**.
 ## Futuro (v1.2+)
 - Escritura por deslizamiento (swipe) opcional, sin telemetría ni bloat.
 - Keystore de firma fijo en GitHub Secrets para actualizaciones limpias sobre instalaciones previas.
+- Dictado por voz 100% offline con TinyASR (Apache 2.0, `github.com/dkaraush/tinyasr`): paquetes de idioma bajo demanda (ES ~30.7 MiB, EN ~31.9 MiB), compilación nativa ARM por JNI y carga perezosa en RAM solo al pulsar el micrófono para no afectar la velocidad de escritura.

@@ -556,5 +556,9 @@
     <string name="show_comma_key">Mostrar tecla de coma</string>
     <string name="show_period_key">Mostrar tecla de punto</string>
     <string name="show_strip_emoji_button">Mostrar botón de emojis arriba</string>
+    <string name="show_strip_voice_button">Dictado por voz offline</string>
+    <string name="voice_preparing_offline">Preparando dictado offline…</string>
+    <string name="voice_listening">Escuchando (%s)…</string>
+    <string name="voice_error_loading">No se pudo cargar el motor de voz offline</string>
     <string name="bilingual_es_en">Escritura bilingüe (ES / EN)</string>
 </resources>

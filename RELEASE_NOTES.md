@@ -1,6 +1,11 @@
-## SoftKey v1.1.2
+## SoftKey v1.2.0
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.2.0
+- **Dictado por voz 100% offline con Telegram TinyASR:** Modelo `en-es-it-pt` embebido (Español + Inglés, Apache 2.0) con carga perezosa (*lazy load*) para no sumar RAM ni ralentizar el arranque del teclado. Se descarga de memoria automáticamente tras 30 segundos de inactividad. Sigue sin pedir permiso de internet.
+- **Nuevo icono oficial de SoftKey:** Diseño personalizado en degradado naranja cálido con teclas 3D suaves en todas las densidades e icono adaptativo de Android.
+- **Fix de la vista de emojis:** Corregida la medición exacta de altura (`EmojiPalettesView.onMeasure`) y relayout inmediato al abrir emojis desde la barra superior para evitar que los iconos queden aplastados abajo.
 
 ### Novedades en v1.1.2
 - **Firma permanente de Release (keystore propio de SoftKey):** A partir de esta versión, todos los APKs futuros salen firmados con la misma llave criptográfica para actualizar directo encima sin desinstalar ni perder ajustes.

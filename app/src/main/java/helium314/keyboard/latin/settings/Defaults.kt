@@ -82,6 +82,7 @@ object Defaults {
     const val PREF_LANGUAGE_SWITCH_KEY = "internal"
     const val PREF_SHOW_EMOJI_KEY = false
     const val PREF_SHOW_STRIP_EMOJI_BUTTON = false
+    const val PREF_SHOW_STRIP_VOICE_BUTTON = true
     const val PREF_BILINGUAL_ES_EN = true
     const val PREF_SHOW_COMMA_KEY = true
     const val PREF_SHOW_PERIOD_KEY = true

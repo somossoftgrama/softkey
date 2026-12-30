@@ -28,6 +28,46 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Build Telegram TinyASR (Rust + JNI)
+        run: |
+          set -euo pipefail
+          NDK_HOME="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/ndk/28.0.13004108"
+          if [ ! -d "$NDK_HOME" ]; then
+            yes | "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" >/dev/null
+          fi
+          TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+          git clone --depth 1 https://github.com/dkaraush/tinyasr.git "$RUNNER_TEMP/tinyasr"
+
+          mkdir -p app/src/main/assets/tinyasr
+          cp "$RUNNER_TEMP/tinyasr/models/en-es-it-pt.tzf.gz" app/src/main/assets/tinyasr/
+          cp "$RUNNER_TEMP/tinyasr/models/silero_vad.onnx.gz" app/src/main/assets/tinyasr/
+
+          pushd "$RUNNER_TEMP/tinyasr" >/dev/null
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android21-clang" \
+            cargo build --release --features c-api --target aarch64-linux-android
+          CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$TOOLCHAIN/armv7a-linux-androideabi21-clang" \
+            cargo build --release --features c-api --target armv7-linux-androideabi
+          popd >/dev/null
+
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/armeabi-v7a
+          "$TOOLCHAIN/aarch64-linux-android21-clang" -shared -O3 -fPIC \
+            -I"$RUNNER_TEMP/tinyasr/include" \
+            app/src/main/jni/softkey_tinyasr_jni.c \
+            "$RUNNER_TEMP/tinyasr/target/aarch64-linux-android/release/libtinyasr.a" \
+            -llog -lm -ldl -Wl,--build-id=none \
+            -o app/src/main/jniLibs/arm64-v8a/libsoftkey_tinyasr.so
+
+          "$TOOLCHAIN/armv7a-linux-androideabi21-clang" -shared -O3 -fPIC \
+            -I"$RUNNER_TEMP/tinyasr/include" \
+            app/src/main/jni/softkey_tinyasr_jni.c \
+            "$RUNNER_TEMP/tinyasr/target/armv7-linux-androideabi/release/libtinyasr.a" \
+            -llog -lm -ldl -Wl,--build-id=none \
+            -o app/src/main/jniLibs/armeabi-v7a/libsoftkey_tinyasr.so
+
+          ls -lh app/src/main/jniLibs/*/libsoftkey_tinyasr.so app/src/main/assets/tinyasr/*
+
       - name: Decode release keystore
         env:
           SOFTKEY_KEYSTORE_B64: ${{ secrets.SOFTKEY_KEYSTORE_B64 }}

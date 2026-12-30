@@ -21,10 +21,10 @@ Teclado minimalista, rápido y 100% offline para Android, diseñado por [Softgra
 
 ## Características principales
 
-- **Estética Pixel Material You automática:** Teclas planas redondeadas sin sombras artificiales y borde superior curvo suave (`18dp`). Sigue automáticamente el modo claro/oscuro y los colores dinámicos del sistema en Android 12+.
+- **Estética Pixel Material You automática:** Teclas planas redondeadas (`6dp`) sin sombras artificiales, borde superior curvo suave (`20dp`), barra espaciadora limpia sin etiqueta de idioma y proporciones calibradas (`1.35%p` horizontal, `3.85%p` vertical, `44%` tipografía). Sigue automáticamente el modo claro/oscuro y los colores dinámicos del sistema en Android 12+.
 - **Tipografía Google Sans oficial:** Empaquetada bajo licencia **SIL Open Font License 1.1** para una lectura limpia y nítida en cada tecla y sugerencia.
-- **Velocidad pura y cero bloat (~9.7 MB):** Sin stickers, sin GIFs, sin barras de herramientas recargadas ni historial de portapapeles en base de datos.
-- **Barra de 3 sugerencias + pegado rápido + dictado por voz offline:** Corrección ortográfica bilingüe local (**Español + Inglés**) con pastilla de portapapeles al instante y dictado por voz 100% offline impulsado por **Telegram TinyASR** con carga perezosa (cero RAM extra cuando no dictas).
+- **Velocidad pura y cero bloat (~44 MB con dictado offline incluido):** Sin stickers, sin GIFs, sin barras de herramientas recargadas ni historial de portapapeles en base de datos.
+- **Barra de 3 sugerencias + pegado rápido + dictado por voz offline:** Corrección ortográfica bilingüe local (**Español + Inglés**) con pastilla de portapapeles al instante y dictado por voz 100% offline impulsado por **Telegram TinyASR** con carga perezosa (cero RAM extra cuando no dictas), vista previa en vivo y cambio rápido `ES ↔ EN` al tocar la barra.
 - **Ajustes en una sola pantalla:**
   - Idiomas
   - Mostrar tecla de coma y tecla de punto (siempre visibles en la vista de símbolos aunque las ocultes en letras)

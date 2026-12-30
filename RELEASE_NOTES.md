@@ -1,6 +1,10 @@
-## SoftKey v1.2.2
+## SoftKey v1.2.3
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.2.3
+- **Teclas más llenas y tipografía proporcionada:** Reducido el espacio entre teclas (`PREF_KEY_GAP_SCALE = 0.72f`), tipografía subida a `0.98f` y esquinas suavizadas a `10dp` manteniendo el mismo tamaño total del teclado.
+- **Deshacer autocorrección con un toque en Borrar:** Reactivado `PREF_BACKSPACE_REVERTS_AUTOCORRECT = true` junto con el arreglo de `isKeyRepeat()`, permitiendo deshacer una autocorrección con un toque sin afectar el borrado continuo.
 
 ### Novedades en v1.2.2
 - **Indicador y vista previa en vivo al dictar:** Al activar el micrófono, la barra superior muestra `● Escuchando (ES/EN)...` y actualiza palabra por palabra las transcripciones parciales de TinyASR en tiempo real mientras hablas.

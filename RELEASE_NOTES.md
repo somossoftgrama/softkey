@@ -1,6 +1,11 @@
-## SoftKey v1.2.9
+## SoftKey v1.3.0
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.3.0
+- **Diccionario de Español moderno con predicción de siguiente palabra:** Reemplazado el diccionario clásico de 2014 (236k palabras, sin *Next-Word Data*) por el corpus moderno de Uni Leipzig (**698,767 palabras** + predicción real de siguiente palabra, CC BY 4.0).
+- **Diccionario de Inglés US moderno:** Actualizado a **279,960 palabras** (+74% vocabulario) con *Next-Word Data* activo.
+- **Sugerencias de emojis en español latinoamericano e inglés:** Integrados `emoji_es.dict` (`es_419`, 10,698 entradas) y `emoji_en.dict` para sugerir emojis al escribir.
 
 ### Novedades en v1.2.9
 - **Fix definitivo de vibración en todo Android:** Uso de `VibratorManager.getDefaultVibrator()` en Android 12+ y pulso táctil real `createOneShot(18ms)` con `USAGE_HARDWARE_FEEDBACK` para responder en motores ERM y LRA (se mantiene desactivada por defecto).

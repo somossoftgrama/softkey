@@ -71,6 +71,19 @@ jobs:
 
           ls -lh app/src/main/jniLibs/*/libsoftkey_tinyasr.so app/src/main/assets/tinyasr/*
 
+      - name: Download modern ES/EN & emoji dictionaries
+        run: |
+          mkdir -p app/src/main/assets/dicts
+          curl -fSL "https://codeberg.org/Helium314/aosp-dictionaries/raw/branch/main/dictionaries/main_es__experimental.dict" \
+            -o app/src/main/assets/dicts/main_es.dict
+          curl -fSL "https://codeberg.org/Helium314/aosp-dictionaries/raw/branch/main/dictionaries/main_en_us__experimental.dict" \
+            -o app/src/main/assets/dicts/main_en-US.dict
+          curl -fSL "https://codeberg.org/Helium314/aosp-dictionaries/raw/branch/main/emoji_cldr_signal_dictionaries/emoji_es_419.dict" \
+            -o app/src/main/assets/dicts/emoji_es.dict
+          curl -fSL "https://codeberg.org/Helium314/aosp-dictionaries/raw/branch/main/emoji_cldr_signal_dictionaries/emoji_en.dict" \
+            -o app/src/main/assets/dicts/emoji_en.dict
+          ls -lh app/src/main/assets/dicts/
+
       - name: Decode release keystore
         env:
           SOFTKEY_KEYSTORE_B64: ${{ secrets.SOFTKEY_KEYSTORE_B64 }}

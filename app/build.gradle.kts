@@ -13,8 +13,8 @@ android {
         applicationId = "com.softgrama.softkey"
         minSdk = 21
         targetSdk = 37
-        versionCode = 19
-        versionName = "1.3.0"
+        versionCode = 20
+        versionName = "1.3.1"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))

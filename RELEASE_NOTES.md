@@ -1,6 +1,10 @@
-## SoftKey v1.3.0
+## SoftKey v1.3.1
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.3.1
+- **Tamaño de teclas y fuente exacto de v1.0.4:** Restaurados los huecos (`3.527%p` vertical, `1.089%p` horizontal), proporción de letra (`55%` con `PREF_FONT_SCALE = 0.92f`) y esquinas de `8dp`, conservando todas las mejoras de v1.1–v1.3.
+- **Mayor tasa de aciertos en autocorrección:** Activado `PREF_MORE_AUTO_CORRECTION = true` (para corregir también en apps de chat y campos web que omiten el flag de Android) y calibrado `PREF_AUTO_CORRECT_CONFIDENCE = 0.58f`.
 
 ### Novedades en v1.3.0
 - **Diccionario de Español moderno con predicción de siguiente palabra:** Reemplazado el diccionario clásico de 2014 (236k palabras, sin *Next-Word Data*) por el corpus moderno de Uni Leipzig (**698,767 palabras** + predicción real de siguiente palabra, CC BY 4.0).

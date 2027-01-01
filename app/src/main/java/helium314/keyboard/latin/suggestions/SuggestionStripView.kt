@@ -314,6 +314,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         dismissMoreSuggestionsPanel()
+        helium314.keyboard.latin.voice.SoftKeyVoiceEngine.clearUiListeners()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -511,11 +512,13 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     fun updateVoiceKey() {
         val embeddedVoice = context.prefs().getBoolean(Settings.PREF_SHOW_STRIP_VOICE_BUTTON, Defaults.PREF_SHOW_STRIP_VOICE_BUTTON)
-        val show = embeddedVoice || Settings.getValues().mShowsVoiceInputKey
+        val inputAttributes = Settings.getValues().mInputAttributes
+        val dictationAllowed = !inputAttributes.mIsPasswordField && !inputAttributes.mNoLearning
+        val show = dictationAllowed && (embeddedVoice || Settings.getValues().mShowsVoiceInputKey)
         toolbar.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
         val voiceBtn = pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)
         voiceBtn?.isVisible = show
-        if (voiceBtn != null) {
+        if (voiceBtn != null && show) {
             val colors = Settings.getValues().mColors
             helium314.keyboard.keyboard.KeyboardTypeface.applyToTextView(voiceStatusText)
             voiceStatusText.setTextColor(colors.get(ColorType.SUGGESTION_AUTO_CORRECT))
@@ -536,6 +539,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 }
             }
             voiceBtn.background = if (helium314.keyboard.latin.voice.SoftKeyVoiceEngine.isRecording()) enabledToolKeyBackground else null
+        } else {
+            helium314.keyboard.latin.voice.SoftKeyVoiceEngine.clearUiListeners()
+            voiceStatusText.isVisible = false
         }
     }
 

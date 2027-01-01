@@ -43,8 +43,8 @@ jobs:
           git clone --depth 1 https://github.com/dkaraush/tinyasr.git "$RUNNER_TEMP/tinyasr"
 
           mkdir -p app/src/main/assets/tinyasr
-          cp "$RUNNER_TEMP/tinyasr/models/en-es-it-pt.tzf.gz" app/src/main/assets/tinyasr/
-          cp "$RUNNER_TEMP/tinyasr/models/silero_vad.onnx.gz" app/src/main/assets/tinyasr/
+          gzip -dc "$RUNNER_TEMP/tinyasr/models/en-es-it-pt.tzf.gz" > app/src/main/assets/tinyasr/en-es-it-pt.tzf
+          gzip -dc "$RUNNER_TEMP/tinyasr/models/silero_vad.onnx.gz" > app/src/main/assets/tinyasr/silero_vad.onnx
 
           pushd "$RUNNER_TEMP/tinyasr" >/dev/null
           CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android21-clang" \
@@ -59,14 +59,14 @@ jobs:
             -I"$RUNNER_TEMP/tinyasr/include" \
             app/src/main/jni/softkey_tinyasr_jni.c \
             "$RUNNER_TEMP/tinyasr/target/aarch64-linux-android/release/libtinyasr.a" \
-            -llog -lm -ldl -Wl,--build-id=none \
+            -llog -lm -ldl -landroid -Wl,--build-id=none \
             -o app/src/main/jniLibs/arm64-v8a/libsoftkey_tinyasr.so
 
           "$TOOLCHAIN/armv7a-linux-androideabi21-clang" -shared -O3 -fPIC \
             -I"$RUNNER_TEMP/tinyasr/include" \
             app/src/main/jni/softkey_tinyasr_jni.c \
             "$RUNNER_TEMP/tinyasr/target/armv7-linux-androideabi/release/libtinyasr.a" \
-            -llog -lm -ldl -Wl,--build-id=none \
+            -llog -lm -ldl -landroid -Wl,--build-id=none \
             -o app/src/main/jniLibs/armeabi-v7a/libsoftkey_tinyasr.so
 
           ls -lh app/src/main/jniLibs/*/libsoftkey_tinyasr.so app/src/main/assets/tinyasr/*

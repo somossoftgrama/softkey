@@ -6,6 +6,11 @@ HSPLhelium314/keyboard/latin/LatinIME;->onStartInputViewInternal(Landroid/view/i
 HSPLhelium314/keyboard/latin/LatinIME;->onEvent(Lhelium314/keyboard/event/Event;)V
 HSPLhelium314/keyboard/latin/LatinIME;->hapticAndAudioFeedback(IILhelium314/keyboard/event/HapticEvent;)V
 HSPLhelium314/keyboard/latin/App;->onCreate()V
+HSPLhelium314/keyboard/latin/utils/SubtypeSettings;->init(Landroid/content/Context;)V
+HSPLhelium314/keyboard/latin/settings/Settings;->init(Landroid/content/Context;)V
+HSPLhelium314/keyboard/latin/DictionaryFacilitatorImpl;->resetDictionaries(Landroid/content/Context;Ljava/util/Locale;ZZZZLjava/lang/String;Lhelium314/keyboard/latin/DictionaryFacilitator$DictionaryInitializationListener;)V
+HSPLhelium314/keyboard/keyboard/KeyboardTypeface;->customTypeface()Landroid/graphics/Typeface;
+HSPLhelium314/keyboard/keyboard/KeyboardLayoutSet;->getKeyboard(Lhelium314/keyboard/keyboard/internal/KeyboardLayoutSet$KeyboardElement;)Lhelium314/keyboard/keyboard/Keyboard;
 HSPLhelium314/keyboard/keyboard/KeyboardSwitcher;->onCreateInputView(Landroid/content/Context;Z)Landroid/view/View;
 HSPLhelium314/keyboard/keyboard/MainKeyboardView;->onTouchEvent(Landroid/view/MotionEvent;)Z
 HSPLhelium314/keyboard/keyboard/MainKeyboardView;->onKeyPressed(Lhelium314/keyboard/keyboard/Key;Z)V

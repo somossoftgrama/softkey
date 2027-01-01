@@ -17,8 +17,8 @@ Estado del proyecto y próximas mejoras planeadas.
 ## Rendimiento en curso
 - [x] Etapa 1: secciones `SK.*` y dictado seguro (PR #1).
 - [x] Etapa 2: camino de escritura, perfil baseline manual y R8 completo (PR #2).
-- [x] Etapa 3: apertura del teclado y carga de diccionarios (PR de la etapa 3).
-- [x] Etapa 4: CI sin dispositivo, descargas fijadas y módulo de macrobenchmark (PR de la etapa 4).
+- [x] Etapa 3: apertura del teclado y carga de diccionarios (PR #4).
+- [x] Etapa 4: CI sin dispositivo, descargas fijadas y módulo de macrobenchmark (PR #5).
 - [ ] Medir en el teléfono del propietario los números antes/después de cada etapa.
 - [ ] Regenerar el perfil baseline en el teléfono con `:macrobenchmark`.
 

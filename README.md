@@ -7,7 +7,7 @@
 
 Teclado minimalista, rápido y 100% offline para Android, diseñado por [Softgrama](https://softgrama.com). Inspirado en la limpieza visual del teclado de Google Pixel y la sencillez de iOS, sin bloatware, sin telemetría y sin menús interminables.
 
-**[Descargar último APK (Releases)](https://github.com/somossoftgrama/softkey/releases/latest)** | **[Ver Roadmap (v1.1)](ROADMAP.md)**
+**[Descargar último APK (Releases)](https://github.com/somossoftgrama/softkey/releases/latest)** | **[Ver Roadmap](ROADMAP.md)**
 
 ---
 
@@ -21,47 +21,82 @@ Teclado minimalista, rápido y 100% offline para Android, diseñado por [Softgra
 
 ## Características principales
 
+Versión actual: **v1.4.0**.
+
 - **Estética Pixel Material You automática:** Teclas planas redondeadas (`6dp`) sin sombras artificiales, borde superior curvo suave (`20dp`), barra espaciadora limpia sin etiqueta de idioma y proporciones calibradas (`1.35%p` horizontal, `3.85%p` vertical, `44%` tipografía). Sigue automáticamente el modo claro/oscuro y los colores dinámicos del sistema en Android 12+.
-- **Tipografía Google Sans oficial:** Empaquetada bajo licencia **SIL Open Font License 1.1** para una lectura limpia y nítida en cada tecla y sugerencia.
-- **Velocidad pura y cero bloat (~44 MB con dictado offline incluido):** Sin stickers, sin GIFs, sin barras de herramientas recargadas ni historial de portapapeles en base de datos.
-- **Barra de 3 sugerencias + pegado rápido + dictado por voz offline:** Corrección ortográfica bilingüe local (**Español + Inglés**) con pastilla de portapapeles al instante y dictado por voz 100% offline impulsado por **Telegram TinyASR** con carga perezosa (cero RAM extra cuando no dictas), vista previa en vivo y cambio rápido `ES ↔ EN` al tocar la barra.
-- **Ajustes en una sola pantalla:**
-  - Idiomas
-  - Mostrar tecla de coma y tecla de punto (siempre visibles en la vista de símbolos aunque las ocultes en letras)
-  - Fila de números opcional
-  - Autocorrección, barra de sugerencias y sugerencia de portapapeles
-  - Vibración (con intensidad) y sonido (con volumen)
+- **Tipografía Google Sans oficial:** Empaquetada bajo licencia **SIL Open Font License 1.1**.
+- **Predicción bilingüe ES/EN:** Diccionarios modernos de español e inglés, con autocorrección reforzada (`more_auto_correction`, umbral `0.58`).
+- **Dictado por voz offline:** Telegram TinyASR + Silero VAD, carga perezosa, vista previa en vivo y cambio `ES ↔ EN`. No se dicta en campos de contraseña ni en campos que piden no aprender.
+- **Barra de 3 sugerencias + pegado rápido.**
+- **Ajustes en una sola pantalla:** idiomas, coma, punto, fila de números, autocorrección, sugerencias, vibración y sonido.
+
+## Rendimiento
+
+El trabajo de latencia va en cuatro etapas, cada una en su propia pull request:
+
+1. Medición `SK.*` y dictado seguro.
+2. Camino de escritura: sugerencias, sonido y vibración fuera de esperas del hilo de UI; redibujado parcial; perfil baseline manual; R8 completo.
+3. Apertura: arranque sin `runBlocking`, diccionario del idioma activo primero, caché de fuente y layout de símbolos.
+4. CI sin dispositivo: tests que pasan, descargas fijadas con SHA-256, rechazo de release firmado con la clave debug, tamaño del APK, y módulo de macrobenchmark para el teléfono.
+
+La app sigue sin permiso de internet.
 
 ---
 
 ## Privacidad
 
-SoftKey **no declara permiso de internet** (`android.permission.INTERNET` no existe en el manifiesto). Todo el diccionario, la corrección ortográfica y el portapapeles corren 100% en tu dispositivo.
+SoftKey **no declara permiso de internet** (`android.permission.INTERNET` no existe en el manifiesto). Diccionario, corrección, portapapeles y dictado corren en el dispositivo.
 
 ---
 
 ## Instalación
 
-1. Descarga el archivo `SoftKey_*-release.apk` desde la sección [Releases](https://github.com/somossoftgrama/softkey/releases/latest).
-2. Instálalo en tu teléfono Android (habilita la instalación desde fuentes desconocidas si el sistema lo solicita).
+1. Descarga el archivo `SoftKey_*-release.apk` desde [Releases](https://github.com/somossoftgrama/softkey/releases/latest).
+2. Instálalo en tu teléfono Android.
 3. Abre **SoftKey**, actívalo en *Ajustes del sistema > Idioma y entrada* y selecciónalo como teclado predeterminado.
 
 ---
 
 ## Compilación
 
-El proyecto compila automáticamente el APK Release optimizado con R8 mediante GitHub Actions (`ubuntu-latest`, JDK 17, Android NDK 28):
+Hace falta JDK 21, Android SDK 37 y NDK 28.0.13004108. Los tests Robolectric usan SDK 36, que exige Java 21.
+
+1. Compilar TinyASR en el commit fijado `388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454` y dejar `libsoftkey_tinyasr.so` en `app/src/main/jniLibs/` y los modelos en `app/src/main/assets/tinyasr/`. El workflow de GitHub Actions muestra los comandos y comprueba SHA-256.
+2. Los diccionarios principales `main_es.dict` y `main_en-US.dict` ya están en el repositorio. Los de emoji se descargan del commit `ff0cd52be8d9530200fefe8b296c53d4f662091e` y también se verifican con SHA-256.
+3. Compilar:
 
 ```bash
+./gradlew assembleDebug
 ./gradlew assembleRelease
 ```
 
-Los tags con formato `v*` publican automáticamente el APK compilado en **GitHub Releases**.
+Release usa el keystore de `SOFTKEY_KEYSTORE_PATH`. CI falla si el APK release queda firmado con la clave debug.
+
+Tests que pasan en CI:
+
+```bash
+./gradlew testDebugUnitTest -PsoftkeyCi=true
+```
+
+Los fallos ya conocidos están en [docs/known-test-failures.md](docs/known-test-failures.md).
+
+---
+
+## Medir en el teléfono
+
+```bash
+adb logcat -s SoftKeyPerf:I
+```
+
+- Escritura: [docs/stage2-typing-measure.md](docs/stage2-typing-measure.md)
+- Apertura: [docs/stage3-startup-measure.md](docs/stage3-startup-measure.md)
+- Dictado y secciones base: [docs/perf-measurement.md](docs/perf-measurement.md)
+- Macrobenchmark en dispositivo: [docs/macrobenchmark.md](docs/macrobenchmark.md)
 
 ---
 
 ## Licencia y créditos
 
-- **Código fuente:** Distribuido bajo **GNU General Public License v3.0** (ver [LICENSE](LICENSE)), como obra derivada de [HeliBoard](https://github.com/Helium314/HeliBoard), [OpenBoard](https://github.com/openboard-team/openboard) y [AOSP Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/) (Apache 2.0, ver [LICENSE-Apache-2.0](LICENSE-Apache-2.0)).
-- **Tipografía:** Google Sans distribuida bajo **SIL Open Font License 1.1** (ver [LICENSE-OFL-GoogleSans.txt](LICENSE-OFL-GoogleSans.txt)).
-- **Dictado por voz offline:** [Telegram TinyASR](https://github.com/dkaraush/tinyasr) (`TelegramMessenger/TinyASR`), distribuido bajo **Apache License 2.0**.
+- **Código fuente:** **GNU General Public License v3.0** ([LICENSE](LICENSE)), derivado de [HeliBoard](https://github.com/Helium314/HeliBoard), [OpenBoard](https://github.com/openboard-team/openboard) y [AOSP Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/) (Apache 2.0, [LICENSE-Apache-2.0](LICENSE-Apache-2.0)).
+- **Tipografía:** Google Sans, **SIL Open Font License 1.1** ([LICENSE-OFL-GoogleSans.txt](LICENSE-OFL-GoogleSans.txt)).
+- **Dictado por voz offline:** [Telegram TinyASR](https://github.com/dkaraush/tinyasr), **Apache License 2.0**.

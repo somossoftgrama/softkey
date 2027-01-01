@@ -13,8 +13,8 @@ android {
         applicationId = "com.softgrama.softkey"
         minSdk = 21
         targetSdk = 37
-        versionCode = 20
-        versionName = "1.3.1"
+        versionCode = 21
+        versionName = "1.4.0"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))
@@ -177,10 +177,8 @@ tasks.withType<Test>().configureEach {
         filter {
             excludeTestsMatching("helium314.keyboard.CharacterIteratorTest.firstGraphemeFails")
             excludeTestsMatching("helium314.keyboard.CharacterIteratorTest.lastGraphemeFails")
-            excludeTestsMatching("helium314.keyboard.XLinkTest.*")
             excludeTestsMatching("helium314.keyboard.latin.InputLogicTest.insertLetterIntoWordHangulFails")
             excludeTestsMatching("helium314.keyboard.latin.StringUtilsTest.detectEmojiAtStartFails")
-            excludeTestsMatching("helium314.keyboard.latin.SuggestTest.suggestions use manual caps modes")
             isFailOnNoMatchingTests = false
         }
     }

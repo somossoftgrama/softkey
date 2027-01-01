@@ -2,7 +2,7 @@
 
 Estado del proyecto y próximas mejoras planeadas.
 
-## Completado (v1.0 a v1.3.1)
+## Completado (v1.0 a v1.4.0)
 - [x] Estética Pixel Material You con teclas planas (`6dp`), curvas superiores (`20dp`), barra espaciadora limpia, Google Sans oficial (OFL 1.1) y proporciones finales calibradas (`1.35%p` H / `3.85%p` V / `44%` tipografía).
 - [x] Ajustes minimalistas en una sola pantalla y rebrand completo en 54 idiomas.
 - [x] Integración bilingüe simultánea Español + Inglés. En v1.3.1 la autocorrección queda en `more_auto_correction=true` y umbral `0.58`.
@@ -14,12 +14,12 @@ Estado del proyecto y próximas mejoras planeadas.
 - [x] Dictado por voz 100% offline con **Telegram TinyASR**, carga perezosa, vista previa parcial y cambio `ES ↔ EN`.
 - [x] Icono oficial personalizado.
 
-## Rendimiento en curso
+## Rendimiento (v1.4.0)
 - [x] Etapa 1: secciones `SK.*` y dictado seguro (PR #1).
 - [x] Etapa 2: camino de escritura, perfil baseline manual y R8 completo (PR #2).
 - [x] Etapa 3: apertura del teclado y carga de diccionarios (PR #4).
 - [x] Etapa 4: CI sin dispositivo, descargas fijadas y módulo de macrobenchmark (PR #5).
-- [ ] Medir en el teléfono del propietario los números antes/después de cada etapa.
+- [ ] Medir en el teléfono los números antes/después de cada etapa.
 - [ ] Regenerar el perfil baseline en el teléfono con `:macrobenchmark`.
 
 ## Siguiente

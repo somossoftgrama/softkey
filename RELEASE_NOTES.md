@@ -1,6 +1,13 @@
-## SoftKey v1.3.1
+## SoftKey v1.4.0
 
 Teclado minimalista, rápido y 100% offline para Android.
+
+### Novedades en v1.4.0
+- **Medición y dictado seguro:** secciones `SK.*` para apertura, escritura y dictado. El dictado no arranca en campos de contraseña ni en campos sin aprendizaje, se detiene al cerrar el teclado y no escribe en un campo distinto al de origen.
+- **Escritura más inmediata:** las sugerencias, el sonido y la vibración dejan de bloquear el hilo de la tecla. El redibujado se limita a las teclas que cambian. Perfil baseline manual y R8 completo.
+- **Apertura más inmediata:** el arranque ya no espera con `runBlocking`. Carga primero el diccionario del idioma activo; el segundo idioma y los emojis siguen en segundo plano. La fuente y el layout de símbolos quedan en caché.
+- **CI y medición:** los tests que pasan corren en cada pull request, TinyASR y los diccionarios quedan fijados con SHA-256, y el release falla si queda firmado con la clave debug. Hay un módulo de macrobenchmark para el teléfono.
+- **Tests:** las sugerencias con shift y bloqueo de mayúsculas siguen el modo manual. Se quitaron los tests de red de `XLinkTest`. Coreano sigue disponible, así que el caso hangul conocido se conserva.
 
 ### Novedades en v1.3.1
 - **Tamaño de teclas y fuente exacto de v1.0.4:** Restaurados los huecos (`3.527%p` vertical, `1.089%p` horizontal), proporción de letra (`55%` con `PREF_FONT_SCALE = 0.92f`) y esquinas de `8dp`, conservando todas las mejoras de v1.1–v1.3.

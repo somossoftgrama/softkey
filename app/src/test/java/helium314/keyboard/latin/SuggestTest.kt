@@ -479,8 +479,11 @@ class SuggestTest {
         ))
 
         // shift -> capitalized suggestions
+        // SoftKey defaults keep autocorrect and "autocorrect capitalized suggestion" on,
+        // so manual shift marks the capitalized form for correction. The words themselves
+        // still have to follow the manual caps mode.
         val result = getSuggestedWords(false, "but", CapsMode.MANUAL)
-        assert(!result.willAutoCorrect)
+        assert(result.willAutoCorrect)
         assertEquals(listOf("but", "But", "Buy", "Bit", "😢", "Butter"), result.suggestedWordInfoList.map { it.word })
 
         // caps lock -> uppercase suggestions

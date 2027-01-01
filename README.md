@@ -21,7 +21,7 @@ Teclado minimalista, rápido y 100% offline para Android, diseñado por [Softgra
 
 ## Características principales
 
-Versión actual: **v1.3.1**.
+Versión actual: **v1.4.0**.
 
 - **Estética Pixel Material You automática:** Teclas planas redondeadas (`6dp`) sin sombras artificiales, borde superior curvo suave (`20dp`), barra espaciadora limpia sin etiqueta de idioma y proporciones calibradas (`1.35%p` horizontal, `3.85%p` vertical, `44%` tipografía). Sigue automáticamente el modo claro/oscuro y los colores dinámicos del sistema en Android 12+.
 - **Tipografía Google Sans oficial:** Empaquetada bajo licencia **SIL Open Font License 1.1**.

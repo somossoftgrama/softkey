@@ -84,7 +84,9 @@ class KeyboardLayoutSet internal constructor(private val mContext: Context, priv
         val keyboard = builder.build()
         keyboardCache[id] = SoftReference<Keyboard>(keyboard)
         if (!mParams.isSpellChecker
-            && (id.element == KeyboardElement.ALPHABET || id.element == KeyboardElement.ALPHABET_AUTOMATIC_SHIFTED)
+            && (id.element == KeyboardElement.ALPHABET
+                    || id.element == KeyboardElement.ALPHABET_AUTOMATIC_SHIFTED
+                    || id.element == KeyboardElement.SYMBOLS)
         ) {
             // We only forcibly cache the primary, "ALPHABET", layouts.
             for (i in forcibleKeyboardCache.size - 1 downTo 1) {
@@ -207,7 +209,7 @@ class KeyboardLayoutSet internal constructor(private val mContext: Context, priv
         // How many layouts we forcibly keep in cache. This only includes ALPHABET (default) and
         // ALPHABET_AUTOMATIC_SHIFTED layouts - other layouts may stay in memory in the map of
         // soft-references, but we forcibly cache this many alphabetic/auto-shifted layouts.
-        private const val FORCIBLE_CACHE_SIZE = 4
+        private const val FORCIBLE_CACHE_SIZE = 6
 
         // By construction of soft references, anything that is also referenced somewhere else
         // will stay in the cache. So we forcibly keep some references in an array to prevent

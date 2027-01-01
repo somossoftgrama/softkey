@@ -18,7 +18,10 @@ import helium314.keyboard.latin.BuildConfig
 object SoftKeyTrace {
     const val TAG = "SoftKeyPerf"
 
+    const val SECTION_APP_ON_CREATE = "SK.App.onCreate"
     const val SECTION_IME_ON_CREATE = "SK.IME.onCreate"
+    const val SECTION_DICT_LOAD_PRIMARY = "SK.Dict.loadPrimary"
+    const val SECTION_DICT_LOAD_SECONDARY = "SK.Dict.loadSecondary"
     const val SECTION_IME_CREATE_INPUT_VIEW = "SK.IME.onCreateInputView"
     const val SECTION_IME_START_INPUT_VIEW = "SK.IME.onStartInputView"
     const val SECTION_IME_OPEN_TO_FIRST_FRAME = "SK.IME.openToFirstFrame"

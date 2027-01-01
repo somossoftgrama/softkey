@@ -230,25 +230,57 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         scope.launch {
             try {
                 val useEmojiDict = Settings.getValues().mSuggestEmojis
-                val dictGroupsWithNewMainDict = locales.mapNotNull {
-                    val dictionaryGroup = findDictionaryGroupWithLocale(dictionaryGroups, it)
+                val primaryLocale = dictionaryGroups.firstOrNull()?.locale
+                val orderedLocales = locales.sortedBy { if (it == primaryLocale) 0 else 1 }
+
+                fun loadLocale(locale: Locale, withEmoji: Boolean) {
+                    val dictionaryGroup = findDictionaryGroupWithLocale(dictionaryGroups, locale)
                     if (dictionaryGroup == null) {
-                        Log.w(TAG, "Expected a dictionary group for $it but none found")
-                        return@mapNotNull null // This should never happen
+                        Log.w(TAG, "Expected a dictionary group for $locale but none found")
+                        return
                     }
-                    if (dictionaryGroup.getDict(Dictionary.TYPE_MAIN)?.isInitialized == true) null
-                    else dictionaryGroup to DictionaryFactory.createMainDictionaryCollection(context, it, useEmojiDict)
-                }
-                synchronized(this) {
-                    dictGroupsWithNewMainDict.forEach { (dictGroup, mainDict) ->
-                        dictGroup.setMainDict(mainDict)
+                    if (dictionaryGroup.getDict(Dictionary.TYPE_MAIN)?.isInitialized == true && !withEmoji) return
+                    val mainDict = DictionaryFactory.createMainDictionaryCollection(context, locale, withEmoji)
+                    synchronized(this@DictionaryFacilitatorImpl) {
+                        dictionaryGroup.setMainDict(mainDict)
                     }
                 }
 
+                // Active language first, without emoji, so typing can start immediately.
+                primaryLocale?.let { locale ->
+                    helium314.keyboard.latin.utils.SoftKeyTrace.begin(
+                        helium314.keyboard.latin.utils.SoftKeyTrace.SECTION_DICT_LOAD_PRIMARY
+                    )
+                    try {
+                        loadLocale(locale, withEmoji = false)
+                    } finally {
+                        helium314.keyboard.latin.utils.SoftKeyTrace.end()
+                    }
+                    listener?.onUpdateMainDictionaryAvailability(hasAtLeastOneInitializedMainDictionary())
+                    latchForWaitingLoadingMainDictionary.countDown()
+                }
+
+                helium314.keyboard.latin.utils.SoftKeyTrace.begin(
+                    helium314.keyboard.latin.utils.SoftKeyTrace.SECTION_DICT_LOAD_SECONDARY
+                )
+                try {
+                    orderedLocales.filter { it != primaryLocale }.forEach { locale ->
+                        loadLocale(locale, withEmoji = false)
+                    }
+                    if (useEmojiDict) {
+                        orderedLocales.forEach { locale -> loadLocale(locale, withEmoji = true) }
+                    }
+                } finally {
+                    helium314.keyboard.latin.utils.SoftKeyTrace.end()
+                }
+
                 listener?.onUpdateMainDictionaryAvailability(hasAtLeastOneInitializedMainDictionary())
-                latchForWaitingLoadingMainDictionary.countDown()
+                if (primaryLocale == null) {
+                    latchForWaitingLoadingMainDictionary.countDown()
+                }
             } catch (e: Throwable) {
                 Log.e(TAG, "could not initialize main dictionaries for $locales", e)
+                latchForWaitingLoadingMainDictionary.countDown()
             }
         }
     }

@@ -2,18 +2,27 @@
 
 Estado del proyecto y próximas mejoras planeadas.
 
-## Completado (v1.0 a v1.2.7)
+## Completado (v1.0 a v1.3.1)
 - [x] Estética Pixel Material You con teclas planas (`6dp`), curvas superiores (`20dp`), barra espaciadora limpia, Google Sans oficial (OFL 1.1) y proporciones finales calibradas (`1.35%p` H / `3.85%p` V / `44%` tipografía).
 - [x] Ajustes minimalistas en una sola pantalla y rebrand completo en 54 idiomas.
-- [x] Integración bilingüe simultánea Español + Inglés y autocorrección calibrada (`0.42`).
+- [x] Integración bilingüe simultánea Español + Inglés. En v1.3.1 la autocorrección queda en `more_auto_correction=true` y umbral `0.58`.
+- [x] Diccionarios modernos ES (698k + next-word) y EN-US (280k + next-word), más emoji ES-419/EN.
 - [x] Fix definitivo del borrado continuo + deshacer autocorrección con un toque en Borrar.
-- [x] Menú de pulsación larga en la coma limpio (sin modo a una mano, portapapeles duplicado ni modo flotante).
-- [x] Botón opcional de emojis arriba a la derecha + fix de solapamiento con barra de navegación inferior.
+- [x] Menú de pulsación larga en la coma limpio.
+- [x] Botón opcional de emojis arriba a la derecha.
 - [x] Firma permanente de Release (`CN = SoftKey, O = Softgrama`) vía GitHub Actions Secrets.
-- [x] Dictado por voz 100% offline con **Telegram TinyASR** (`en-es-it-pt`, Apache 2.0), carga perezosa, indicador en vivo con vista previa parcial y cambio rápido `ES ↔ EN` al tocar la barra.
-- [x] Icono oficial personalizado en degradado naranja cálido 3D (adaptativo + todas las densidades).
+- [x] Dictado por voz 100% offline con **Telegram TinyASR**, carga perezosa, vista previa parcial y cambio `ES ↔ EN`.
+- [x] Icono oficial personalizado.
 
-## Próxima versión: v1.3
-- [ ] **Detección automática de idioma al dictar (`tinylid`):** Evaluar integrar `tinylid` de TinyASR para detectar español o inglés automáticamente al empezar a hablar sin tocar el selector manual.
-- [ ] **Poda interna de código muerto:** Remover pantallas de ajustes viejas no usadas para aligerar aún más el núcleo y acelerar las compilaciones.
-- [ ] **Escritura por deslizamiento (swipe) opcional:** Mantenerla apagada por defecto, sin telemetría ni bloat.
+## Rendimiento en curso
+- [x] Etapa 1: secciones `SK.*` y dictado seguro (PR #1).
+- [x] Etapa 2: camino de escritura, perfil baseline manual y R8 completo (PR #2).
+- [x] Etapa 3: apertura del teclado y carga de diccionarios (PR de la etapa 3).
+- [x] Etapa 4: CI sin dispositivo, descargas fijadas y módulo de macrobenchmark (PR de la etapa 4).
+- [ ] Medir en el teléfono del propietario los números antes/después de cada etapa.
+- [ ] Regenerar el perfil baseline en el teléfono con `:macrobenchmark`.
+
+## Siguiente
+- [ ] **Detección automática de idioma al dictar (`tinylid`).**
+- [ ] **Poda interna de código muerto.**
+- [ ] **Escritura por deslizamiento (swipe) opcional**, apagada por defecto.

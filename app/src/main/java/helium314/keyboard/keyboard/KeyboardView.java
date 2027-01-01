@@ -292,8 +292,10 @@ public class KeyboardView extends View {
         // Calculate clip region and set.
         final boolean drawAllKeys = mInvalidateAllKeys || mInvalidatedKeys.isEmpty();
         final boolean isHardwareAccelerated = canvas.isHardwareAccelerated();
-        // TODO: Confirm if it's really required to draw all keys when hardware acceleration is on.
-        if (drawAllKeys || isHardwareAccelerated) {
+        canvas.getClipBounds(mClipRect);
+        final boolean clipCoversView = mClipRect.left <= 0 && mClipRect.top <= 0
+                && mClipRect.right >= getWidth() && mClipRect.bottom >= getHeight();
+        if (drawAllKeys || (isHardwareAccelerated && clipCoversView)) {
             if (!isHardwareAccelerated && background != null) {
                 // Need to draw keyboard background on {@link #mOffscreenBuffer}.
                 canvas.drawColor(Color.BLACK, PorterDuff.Mode.CLEAR);
@@ -302,6 +304,15 @@ public class KeyboardView extends View {
             // Draw all keys.
             for (final Key key : keyboard.getSortedKeys()) {
                 onDrawKey(key, canvas, paint);
+            }
+        } else if (isHardwareAccelerated) {
+            // Partial invalidation: redraw only keys that intersect the dirty clip.
+            for (final Key key : keyboard.getSortedKeys()) {
+                final int x = key.getX() + getPaddingLeft();
+                final int y = key.getY() + getPaddingTop();
+                if (mClipRect.intersects(x, y, x + key.getWidth(), y + key.getHeight())) {
+                    onDrawKey(key, canvas, paint);
+                }
             }
         } else {
             for (final Key key : mInvalidatedKeys) {

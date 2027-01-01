@@ -32,6 +32,7 @@ public class KeyPreviewView extends TextView {
     public static final int POSITION_RIGHT = 2;
 
     private final Rect mBackgroundPadding = new Rect();
+    private final float[] mTextWidthsScratch = new float[32];
     private static final HashSet<String> sNoScaleXTextSet = new HashSet<>();
 
     public KeyPreviewView(final Context context, final AttributeSet attrs) {
@@ -91,12 +92,12 @@ public class KeyPreviewView extends TextView {
         sNoScaleXTextSet.clear();
     }
 
-    private static float getTextWidth(final String text, final TextPaint paint) {
+    private float getTextWidth(final String text, final TextPaint paint) {
         if (TextUtils.isEmpty(text)) {
             return 0.0f;
         }
         final int len = text.length();
-        final float[] widths = new float[len];
+        final float[] widths = len <= mTextWidthsScratch.length ? mTextWidthsScratch : new float[len];
         final int count = paint.getTextWidths(text, 0, len, widths);
         float width = 0;
         for (int i = 0; i < count; i++) {

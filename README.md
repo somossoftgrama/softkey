@@ -59,7 +59,7 @@ SoftKey **no declara permiso de internet** (`android.permission.INTERNET` no exi
 
 ## Compilación
 
-Hace falta JDK 17, Android SDK 37 y NDK 28.0.13004108.
+Hace falta JDK 21, Android SDK 37 y NDK 28.0.13004108. Los tests Robolectric usan SDK 36, que exige Java 21.
 
 1. Compilar TinyASR en el commit fijado `388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454` y dejar `libsoftkey_tinyasr.so` en `app/src/main/jniLibs/` y los modelos en `app/src/main/assets/tinyasr/`. El workflow de GitHub Actions muestra los comandos y comprueba SHA-256.
 2. Los diccionarios principales `main_es.dict` y `main_en-US.dict` ya están en el repositorio. Los de emoji se descargan del commit `ff0cd52be8d9530200fefe8b296c53d4f662091e` y también se verifican con SHA-256.

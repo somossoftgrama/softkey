@@ -1,6 +1,6 @@
 # Fallos de tests ya conocidos
 
-CI ejecuta `./gradlew testDebugUnitTest -PsoftkeyCi=true`. Esa propiedad excluye solo los casos de abajo. Cualquier otro fallo hace fallar el job.
+CI ejecuta `./gradlew testDebugUnitTest -PsoftkeyCi=true` con JDK 21. Robolectric, con `sdk=36`, no arranca en Java 17. Esa propiedad excluye solo los casos de abajo. Cualquier otro fallo hace fallar el job.
 
 Estos fallos ya estaban en `main` antes del trabajo de rendimiento, salvo `detectEmojiAtStartFails`, que el propio test documenta como fallo esperado y que antes no se veía porque `StringUtilsTest` se colgaba en `App.onCreate`.
 

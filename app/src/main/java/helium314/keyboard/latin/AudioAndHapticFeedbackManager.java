@@ -21,6 +21,9 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.latin.common.Constants;
 import helium314.keyboard.latin.settings.SettingsValues;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
  * This class gathers audio feedback and haptic feedback functions.
  * <p>
@@ -34,6 +37,12 @@ public final class AudioAndHapticFeedbackManager {
     private SettingsValues mSettingsValues;
     private boolean mSoundOn;
     private boolean mDoNotDisturb;
+    // Real Java thread: Robolectric pauses Android HandlerThread loopers.
+    private final ExecutorService mFeedbackExecutor = Executors.newSingleThreadExecutor(r -> {
+        final Thread thread = new Thread(r, "SoftKeyFeedback");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     private static final AudioAndHapticFeedbackManager sInstance =
             new AudioAndHapticFeedbackManager();
@@ -115,7 +124,12 @@ public final class AudioAndHapticFeedbackManager {
             case Constants.CODE_SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR;
             default -> AudioManager.FX_KEYPRESS_STANDARD;
         };
-        mAudioManager.playSoundEffect(sound, mSettingsValues.mKeypressSoundVolume);
+        final float volume = mSettingsValues.mKeypressSoundVolume;
+        mFeedbackExecutor.execute(() -> {
+            if (mAudioManager != null) {
+                mAudioManager.playSoundEffect(sound, volume);
+            }
+        });
     }
 
     public void performHapticFeedback(final View viewToPerformHapticFeedbackOn, final HapticEvent hapticEvent) {
@@ -127,14 +141,15 @@ public final class AudioAndHapticFeedbackManager {
             return;
         }
         if (hapticEvent.allowCustomDuration && mSettingsValues.mKeypressVibrationDuration >= 0) {
-            vibrate(mSettingsValues.mKeypressVibrationDuration);
+            final long duration = mSettingsValues.mKeypressVibrationDuration;
+            mFeedbackExecutor.execute(() -> vibrate(duration));
             return;
         }
         if (mVibrator != null) {
-            vibrateTick();
+            mFeedbackExecutor.execute(this::vibrateTick);
             return;
         }
-        // Fallback for older Android versions
+        // Fallback for older Android versions: View haptic APIs must stay on the UI thread.
         if (viewToPerformHapticFeedbackOn != null) {
             viewToPerformHapticFeedbackOn.performHapticFeedback(
                     hapticEvent.feedbackConstant,

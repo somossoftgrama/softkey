@@ -251,6 +251,14 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
+        if (!isExternalSuggestionVisible
+            && suggestionsStrip.childCount > 0
+            && sameVisibleSuggestions(suggestedWords, suggestions)
+            && ((direction < 0) == isRtlLanguage)
+        ) {
+            suggestedWords = suggestions
+            return
+        }
         clear()
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
@@ -259,6 +267,16 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         )
         isExternalSuggestionVisible = false
         updateKeys()
+    }
+
+    private fun sameVisibleSuggestions(previous: SuggestedWords, next: SuggestedWords): Boolean {
+        if (previous.size != next.size) return false
+        if (previous.willAutoCorrect != next.willAutoCorrect) return false
+        val count = minOf(previous.size, 3)
+        for (i in 0 until count) {
+            if (previous.getWord(i) != next.getWord(i)) return false
+        }
+        return previous.typedWordInfo?.word == next.typedWordInfo?.word
     }
 
     fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {

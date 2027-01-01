@@ -1688,6 +1688,7 @@ public final class InputLogic {
             return;
         }
         final int timeStampInSeconds = (int)TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
+        // Dictionary writes already hop to Dispatchers.IO inside the facilitator.
         mDictionaryFacilitator.addToUserHistory(word, wasAutoCapitalized, ngramContext,
                 timeStampInSeconds, settingsValues.mBlockPotentiallyOffensive);
     }
@@ -1713,65 +1714,111 @@ public final class InputLogic {
         );
     }
 
+    private int mSuggestionStripUpdateGeneration;
+    private volatile boolean mSuggestionComputeInFlight;
+
+    public void performUpdateSuggestionStripAsync(SettingsValues settingsValues, InputStyle inputStyle) {
+        if (!prepareSuggestionStripUpdate(settingsValues)) {
+            return;
+        }
+        final int generation = ++mSuggestionStripUpdateGeneration;
+        mSuggestionComputeInFlight = true;
+        final TextAtCursor textAtCursor = mConnection.getTextAtCursor();
+        final String typedWordString = mWordComposer.getTypedWord();
+        mInputLogicHandler.getSuggestedWords(() -> getSuggestedWords(
+            inputStyle, textAtCursor, SuggestedWords.NOT_A_SEQUENCE_NUMBER,
+            suggestedWords -> {
+                final SuggestedWords resolved = resolveSuggestedWords(suggestedWords, typedWordString);
+                mLatinIME.mHandler.post(() -> {
+                    if (generation != mSuggestionStripUpdateGeneration) {
+                        return;
+                    }
+                    mSuggestionComputeInFlight = false;
+                    applySuggestedWordsToStrip(settingsValues, resolved);
+                });
+            }
+        ));
+    }
+
     public void performUpdateSuggestionStripSync(SettingsValues settingsValues, InputStyle inputStyle) {
         long startTimeMillis = 0;
         if (DebugFlags.DEBUG_ENABLED) {
             startTimeMillis = SystemClock.elapsedRealtime();
             Log.d(TAG, "performUpdateSuggestionStripSync()");
         }
-        // Check if we have a suggestion engine attached.
-        if (!settingsValues.needsToLookupSuggestions()) {
-            if (mWordComposer.isComposingWord()) {
-                Log.w(TAG, "Called updateSuggestionsOrPredictions but suggestions were not "
-                        + "requested!");
-            }
-            // Clear the suggestions strip.
-            mSuggestionStripViewAccessor.setSuggestions(SuggestedWords.getEmptyInstance());
+        if (!prepareSuggestionStripUpdate(settingsValues)) {
             return;
         }
 
-        if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled) {
-            mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
-            return;
-        }
-
+        // Invalidate any in-flight async strip update so a late callback cannot overwrite
+        // the suggestions we are about to wait for on the commit path.
+        ++mSuggestionStripUpdateGeneration;
+        mSuggestionComputeInFlight = true;
         AsyncResultHolder<SuggestedWords> holder = new AsyncResultHolder<>("Suggest");
         TextAtCursor textAtCursor = mConnection.getTextAtCursor(); // get it now, because in callback we time out (thread issue with InputConnection?)
         String typedWordString = mWordComposer.getTypedWord(); // get it now, because in edge cases it might have changed by the time we execute the callback
         mInputLogicHandler.getSuggestedWords(() -> getSuggestedWords(
             inputStyle, textAtCursor, SuggestedWords.NOT_A_SEQUENCE_NUMBER,
-            suggestedWords -> {
-                SuggestedWordInfo typedWordInfo = new SuggestedWordInfo(
-                    typedWordString, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_TYPED,
-                    Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, null
-                );
-                // Show new suggestions if we have at least one. Otherwise keep the old
-                // suggestions with the new typed word. Exception: if the length of the
-                // typed word is <= 1 (after a deletion typically) we clear old suggestions.
-                if (suggestedWords.size() > 1 || typedWordString.length() <= 1) {
-                    holder.set(suggestedWords);
-                } else {
-                    holder.set(retrieveOlderSuggestions(typedWordInfo, mSuggestedWords));
-                }
-            }
+            suggestedWords -> holder.set(resolveSuggestedWords(suggestedWords, typedWordString))
         ));
-        // This line may cause the current thread to wait.
+        // Commit/autocorrect still waits: space must see the same suggestions the strip would show.
         final SuggestedWords suggestedWords = holder.get(null,
                 Constants.GET_SUGGESTED_WORDS_TIMEOUT);
+        mSuggestionComputeInFlight = false;
         if (suggestedWords != null) {
-            // Prefer clipboard suggestions (if available and setting is enabled) over beginning of sentence predictions.
-            if (!(suggestedWords.getInputStyle() == InputStyle.BEGINNING_OF_SENTENCE_PREDICTION
-                    && mLatinIME.tryShowClipboardSuggestion())) {
-                mSuggestionStripViewAccessor.setSuggestions(suggestedWords);
-            }
-            if (!suggestedWords.isEmpty() && settingsValues.mSuggestionsEnabled && isInlineEmojiSearchAction()) {
-                mSuggestionStripViewAccessor.showSuggestionStrip();
-            }
+            applySuggestedWordsToStrip(settingsValues, suggestedWords);
         }
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
             Log.d(TAG, "performUpdateSuggestionStripSync() : " + runTimeMillis + " ms to finish");
         }
+    }
+
+    private boolean prepareSuggestionStripUpdate(SettingsValues settingsValues) {
+        if (!settingsValues.needsToLookupSuggestions()) {
+            if (mWordComposer.isComposingWord()) {
+                Log.w(TAG, "Called updateSuggestionsOrPredictions but suggestions were not "
+                        + "requested!");
+            }
+            mSuggestionComputeInFlight = false;
+            mSuggestionStripViewAccessor.setSuggestions(SuggestedWords.getEmptyInstance());
+            return false;
+        }
+        if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled) {
+            mSuggestionComputeInFlight = false;
+            mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
+            return false;
+        }
+        return true;
+    }
+
+    private SuggestedWords resolveSuggestedWords(SuggestedWords suggestedWords, String typedWordString) {
+        SuggestedWordInfo typedWordInfo = new SuggestedWordInfo(
+            typedWordString, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_TYPED,
+            Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, null
+        );
+        // Show new suggestions if we have at least one. Otherwise keep the old
+        // suggestions with the new typed word. Exception: if the length of the
+        // typed word is <= 1 (after a deletion typically) we clear old suggestions.
+        if (suggestedWords.size() > 1 || typedWordString.length() <= 1) {
+            return suggestedWords;
+        }
+        return retrieveOlderSuggestions(typedWordInfo, mSuggestedWords);
+    }
+
+    private void applySuggestedWordsToStrip(SettingsValues settingsValues, SuggestedWords suggestedWords) {
+        // Prefer clipboard suggestions (if available and setting is enabled) over beginning of sentence predictions.
+        if (!(suggestedWords.getInputStyle() == InputStyle.BEGINNING_OF_SENTENCE_PREDICTION
+                && mLatinIME.tryShowClipboardSuggestion())) {
+            mSuggestionStripViewAccessor.setSuggestions(suggestedWords);
+        }
+        if (!suggestedWords.isEmpty() && settingsValues.mSuggestionsEnabled && isInlineEmojiSearchAction()) {
+            mSuggestionStripViewAccessor.showSuggestionStrip();
+        }
+    }
+
+    boolean hasInFlightSuggestionCompute() {
+        return mSuggestionComputeInFlight;
     }
 
     /**
@@ -2340,7 +2387,7 @@ public final class InputLogic {
      */
     private void commitCurrentAutoCorrection(SettingsValues settingsValues, String separator, LatinIME.UIHandler handler) {
         // Complete any pending suggestions query first
-        if (handler.hasPendingUpdateSuggestions()) {
+        if (handler.hasPendingUpdateSuggestions() || hasInFlightSuggestionCompute()) {
             handler.cancelUpdateSuggestionStrip();
             // To know the input style here, we should retrieve the in-flight "update suggestions"
             // message and read its arg1 member here. However, the Handler class does not let

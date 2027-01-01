@@ -97,6 +97,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     // Drawing preview placer view
     private final DrawingPreviewPlacerView mDrawingPreviewPlacerView;
     private final int[] mOriginCoords = CoordinateUtils.newInstance();
+    private int mCachedPreviewGeometryWidth = -1;
+    private int mCachedPreviewGeometryHeight = -1;
     private final GestureFloatingTextDrawingPreview mGestureFloatingTextDrawingPreview;
     private final GestureTrailsDrawingPreview mGestureTrailsDrawingPreview;
     private final SlidingKeyInputDrawingPreview mSlidingKeyInputDrawingPreview;
@@ -335,8 +337,22 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     }
 
     private void locatePreviewPlacerView() {
+        if (mCachedPreviewGeometryWidth == getWidth()
+                && mCachedPreviewGeometryHeight == getHeight()) {
+            return;
+        }
         getLocationInWindow(mOriginCoords);
         mDrawingPreviewPlacerView.setKeyboardViewGeometry(mOriginCoords, getWidth(), getHeight());
+        mCachedPreviewGeometryWidth = getWidth();
+        mCachedPreviewGeometryHeight = getHeight();
+    }
+
+    @Override
+    protected void onLayout(final boolean changed, final int left, final int top, final int right, final int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (changed) {
+            mCachedPreviewGeometryWidth = -1;
+        }
     }
 
     private void installPreviewPlacerView() {
@@ -374,7 +390,6 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
     private void showKeyPreview(@NonNull final Key key) {
         locatePreviewPlacerView();
-        getLocationInWindow(mOriginCoords);
         mKeyPreviewChoreographer.placeAndShowKeyPreview(key, getKeyboard().mIconsSet, getKeyDrawParams(),
                 KeyboardSwitcher.getInstance().getWrapperView().getWidth(), mOriginCoords, mDrawingPreviewPlacerView);
     }

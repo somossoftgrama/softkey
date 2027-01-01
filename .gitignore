@@ -16,3 +16,6 @@ tools/*.txt
 *.diff
 *.sh
 dist/
+app/src/main/assets/tinyasr/
+app/src/main/assets/dicts/emoji_*.dict
+app/src/main/jniLibs/

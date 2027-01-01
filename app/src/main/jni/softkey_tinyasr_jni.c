@@ -2,6 +2,8 @@
 #include <jni.h>
 #include <stdlib.h>
 #include <string.h>
+#include <android/asset_manager.h>
+#include <android/asset_manager_jni.h>
 #include <android/log.h>
 #include "tinyasr.h"
 
@@ -9,24 +11,80 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
+static tinyasr_models *load_from_paths(const char *asrPath, const char *vadPath, jint threads) {
+    char err[512] = {0};
+    tinyasr_models *m = tinyasr_load_file(asrPath, vadPath, err, sizeof(err));
+    if (m == NULL) {
+        LOGE("tinyasr_load_file failed: %s", err);
+        return NULL;
+    }
+    if (threads > 1) {
+        tinyasr_set_threads(m, (uint32_t)threads);
+    }
+    LOGI("tinyasr loaded ok, api v%u, langs=%u", tinyasr_version(), tinyasr_lang_count(m));
+    return m;
+}
+
 JNIEXPORT jlong JNICALL
 Java_helium314_keyboard_latin_voice_SoftKeyVoiceEngine_nativeLoad(
         JNIEnv *env, jobject thiz, jstring jAsrPath, jstring jVadPath, jint threads) {
     (void)thiz;
     const char *asrPath = (*env)->GetStringUTFChars(env, jAsrPath, NULL);
     const char *vadPath = (*env)->GetStringUTFChars(env, jVadPath, NULL);
-    char err[512] = {0};
-    tinyasr_models *m = tinyasr_load_file(asrPath, vadPath, err, sizeof(err));
+    tinyasr_models *m = load_from_paths(asrPath, vadPath, threads);
     (*env)->ReleaseStringUTFChars(env, jAsrPath, asrPath);
     (*env)->ReleaseStringUTFChars(env, jVadPath, vadPath);
+    return (jlong)(uintptr_t)m;
+}
+
+JNIEXPORT jlong JNICALL
+Java_helium314_keyboard_latin_voice_SoftKeyVoiceEngine_nativeLoadFromAssets(
+        JNIEnv *env, jobject thiz, jobject assetManager, jstring jAsrAsset, jstring jVadAsset, jint threads) {
+    (void)thiz;
+    if (assetManager == NULL || jAsrAsset == NULL || jVadAsset == NULL) return 0;
+    AAssetManager *mgr = AAssetManager_fromJava(env, assetManager);
+    if (mgr == NULL) return 0;
+
+    const char *asrName = (*env)->GetStringUTFChars(env, jAsrAsset, NULL);
+    const char *vadName = (*env)->GetStringUTFChars(env, jVadAsset, NULL);
+    AAsset *asrAsset = AAssetManager_open(mgr, asrName, AASSET_MODE_BUFFER);
+    AAsset *vadAsset = AAssetManager_open(mgr, vadName, AASSET_MODE_BUFFER);
+    (*env)->ReleaseStringUTFChars(env, jAsrAsset, asrName);
+    (*env)->ReleaseStringUTFChars(env, jVadAsset, vadName);
+
+    if (asrAsset == NULL || vadAsset == NULL) {
+        LOGE("failed to open TinyASR assets");
+        if (asrAsset) AAsset_close(asrAsset);
+        if (vadAsset) AAsset_close(vadAsset);
+        return 0;
+    }
+
+    const void *asrBuf = AAsset_getBuffer(asrAsset);
+    const void *vadBuf = AAsset_getBuffer(vadAsset);
+    off_t asrLen = AAsset_getLength(asrAsset);
+    off_t vadLen = AAsset_getLength(vadAsset);
+    if (asrBuf == NULL || vadBuf == NULL || asrLen <= 0 || vadLen <= 0) {
+        LOGE("TinyASR assets are compressed or empty; buffer load unavailable");
+        AAsset_close(asrAsset);
+        AAsset_close(vadAsset);
+        return 0;
+    }
+
+    char err[512] = {0};
+    tinyasr_models *m = tinyasr_load(
+            (const uint8_t *)asrBuf, (size_t)asrLen,
+            (const uint8_t *)vadBuf, (size_t)vadLen,
+            err, sizeof(err));
+    AAsset_close(asrAsset);
+    AAsset_close(vadAsset);
     if (m == NULL) {
-        LOGE("tinyasr_load_file failed: %s", err);
+        LOGE("tinyasr_load from assets failed: %s", err);
         return 0;
     }
     if (threads > 1) {
         tinyasr_set_threads(m, (uint32_t)threads);
     }
-    LOGI("tinyasr loaded ok, api v%u, langs=%u", tinyasr_version(), tinyasr_lang_count(m));
+    LOGI("tinyasr loaded from assets, api v%u, langs=%u", tinyasr_version(), tinyasr_lang_count(m));
     return (jlong)(uintptr_t)m;
 }
 

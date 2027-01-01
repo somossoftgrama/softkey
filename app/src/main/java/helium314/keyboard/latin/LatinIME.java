@@ -71,8 +71,10 @@ import helium314.keyboard.latin.utils.LeakGuardHandlerWrapper;
 import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.BackgroundGatheringCache;
 import helium314.keyboard.latin.utils.RecapitalizeMode;
+import helium314.keyboard.latin.utils.SoftKeyTrace;
 import helium314.keyboard.latin.utils.StatsUtils;
 import helium314.keyboard.latin.utils.StatsUtilsManager;
+import helium314.keyboard.latin.voice.SoftKeyVoiceEngine;
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils;
 import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeState;
@@ -486,6 +488,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onCreate() {
+        SoftKeyTrace.begin(SoftKeyTrace.SECTION_IME_ON_CREATE);
         mSettings.startListener();
         KeyboardIconsSet.Companion.getInstance().loadIcons(this);
         mRichImm = RichInputMethodManager.getInstance();
@@ -502,6 +505,7 @@ public class LatinIME extends InputMethodService implements
         mReceiver.register(this);
 
         StatsUtils.onCreate(mSettings.getCurrent(), mRichImm);
+        SoftKeyTrace.end();
     }
 
     private void loadSettings() {
@@ -614,6 +618,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
+        SoftKeyVoiceEngine.onDestroy();
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
@@ -667,8 +672,11 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public View onCreateInputView() {
+        SoftKeyTrace.begin(SoftKeyTrace.SECTION_IME_CREATE_INPUT_VIEW);
         StatsUtils.onCreateInputView();
-        return mKeyboardSwitcher.onCreateInputView(KtxKt.getDisplayContext(this), mIsHardwareAcceleratedDrawingEnabled);
+        final View view = mKeyboardSwitcher.onCreateInputView(KtxKt.getDisplayContext(this), mIsHardwareAcceleratedDrawingEnabled);
+        SoftKeyTrace.end();
+        return view;
     }
 
     @Override
@@ -701,12 +709,18 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onStartInputView(final EditorInfo editorInfo, final boolean restarting) {
+        SoftKeyTrace.onImeOpenStarted();
         mHandler.onStartInputView(editorInfo, restarting);
         mStatsUtilsManager.onStartInputView();
+        SoftKeyTrace.onStartInputViewFinished();
+        SoftKeyTrace.armFirstFrame(mKeyboardSwitcher.getMainKeyboardView());
+        SoftKeyVoiceEngine.onKeyboardShown(this);
+        SoftKeyVoiceEngine.onInputFieldChanged(this);
     }
 
     @Override
     public void onFinishInputView(final boolean finishingInput) {
+        SoftKeyVoiceEngine.onKeyboardHidden();
         StatsUtils.onFinishInputView();
         mHandler.onFinishInputView(finishingInput);
         mStatsUtilsManager.onFinishInputView();
@@ -716,6 +730,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onFinishInput() {
+        SoftKeyVoiceEngine.onKeyboardHidden();
         mHandler.onFinishInput();
         BackgroundGatheringCache.saveOrClear(this);
     }
@@ -923,6 +938,7 @@ public class LatinIME extends InputMethodService implements
             mKeyboardSwitcher.onWindowShown();
             setNavigationBarColor();
             workaroundForHuaweiStatusBarIssue();
+            SoftKeyTrace.armFirstFrame(mKeyboardSwitcher.getMainKeyboardView());
         }
     }
 
@@ -930,6 +946,7 @@ public class LatinIME extends InputMethodService implements
     public void onWindowHidden() {
         super.onWindowHidden();
         Log.i(TAG, "onWindowHidden");
+        SoftKeyVoiceEngine.onKeyboardHidden();
         closeMainKeyboard();
         clearNavigationBarColor();
     }
@@ -1026,6 +1043,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void hideWindow() {
         Log.i(TAG, "hideWindow");
+        SoftKeyVoiceEngine.onKeyboardHidden();
         if (hasSuggestionStripView() && mSettings.getCurrent().mToolbarMode == ToolbarMode.EXPANDABLE)
             mSuggestionStripView.setToolbarVisibility(false);
         mKeyboardSwitcher.onHideWindow();
@@ -1244,7 +1262,7 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
-            helium314.keyboard.latin.voice.SoftKeyVoiceEngine.toggle(this);
+            SoftKeyVoiceEngine.toggle(this);
             return;
         }
         InputTransaction completeInputTransaction =
@@ -1616,6 +1634,7 @@ public class LatinIME extends InputMethodService implements
             KeyboardLayoutSet.Companion.onSystemLocaleChanged(); // clears caches, nothing else
             mKeyboardSwitcher.trimMemory();
         }
+        SoftKeyVoiceEngine.onTrimMemory(level);
     }
 
     public void setGestureDataGatheringMode(EditorInfo editorInfo, boolean restarting) {

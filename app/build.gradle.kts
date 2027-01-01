@@ -105,6 +105,10 @@ android {
         }
     }
 
+    androidResources {
+        noCompress += listOf("tzf", "onnx")
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
